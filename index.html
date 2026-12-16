@@ -103,15 +103,15 @@ label.f{display:block;margin:10px 0}label.f span{display:block;font-size:14px;co
 .flash.on{box-shadow:inset 0 0 0 14px var(--grn)}
 .warn{padding:8px 10px;border-radius:10px;background:#fde8e8;color:#8a1c1c;font-size:14px;display:none}
 /* launch animation */
-#splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;transition:opacity .25s ease}
+#splash{position:fixed;inset:0;z-index:100;background:var(--acc);display:grid;place-items:center;transition:opacity .25s ease}
 #splash.out{opacity:0;pointer-events:none}
 #splash svg{width:min(56vw,240px);height:auto;overflow:visible}
-#splash .trk{fill:none;stroke:#dfe5ec;stroke-width:2.4;stroke-linecap:round}
-#splash .bar{fill:none;stroke:var(--red);stroke-width:2.4;stroke-linecap:round;transition:stroke .15s}
-#splash .tk{stroke:#b6c0cc;stroke-width:.8;stroke-linecap:round;transition:stroke .15s}
-#splash .tk.on{stroke:var(--ink)}
-#splash .nd{fill:var(--ink)}
-#splash .nm{margin-top:18px;font-size:22px;font-weight:800;color:var(--ink);text-align:center;letter-spacing:-.01em}
+#splash .trk{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round}
+#splash .bar{fill:none;stroke:#fecaca;stroke-width:2.4;stroke-linecap:round;transition:stroke .15s}
+#splash .tk{stroke:rgba(255,255,255,.45);stroke-width:.8;stroke-linecap:round;transition:stroke .15s}
+#splash .tk.on{stroke:#fff}
+#splash .nd{fill:#fff}
+#splash .nm{margin-top:18px;font-size:22px;font-weight:800;text-align:center;letter-spacing:-.01em;color:#fff}
 /* home */
 .brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}.brand h1{flex:1;margin:0;font-size:24px;font-weight:800}
 .logo{width:36px;height:36px;border-radius:10px;background:var(--acc);display:grid;place-items:center}
@@ -156,7 +156,7 @@ dialog svg.big{display:block;width:100%;max-width:220px;height:auto;margin:0 aut
 <!-- HOME -->
 <div id="splash" aria-hidden="true"><div>
   <svg viewBox="2 2 16 16"><path class="trk" d="M17 10A7 7 0 1 1 14.95 5.05"/><path class="bar" id="spBar" pathLength="315" d="M17 10A7 7 0 1 1 14.95 5.05" stroke-dasharray="0 400"/><path class="tk" data-a="45" d="M12.55 12.55L13.46 13.46"/><path class="tk" data-a="90" d="M10.00 13.60L10.00 14.90"/><path class="tk" data-a="135" d="M7.45 12.55L6.54 13.46"/><path class="tk" data-a="180" d="M6.40 10.00L5.10 10.00"/><path class="tk" data-a="225" d="M7.45 7.45L6.54 6.54"/><path class="tk" data-a="270" d="M10.00 6.40L10.00 5.10"/>
-    <g id="spNd"><path class="nd" d="M10 8.7L17.6 10L10 11.3Z" stroke="#0b1b33" stroke-width=".5" stroke-linejoin="round"/><circle class="nd" cx="10" cy="10" r="1.8"/></g></svg>
+    <g id="spNd"><path class="nd" d="M10 8.7L17.6 10L10 11.3Z" stroke="#fff" stroke-width=".5" stroke-linejoin="round"/><circle class="nd" cx="10" cy="10" r="1.8"/></g></svg>
   <div class="nm">Goniometer</div></div></div>
 <section class="scr on" id="home">
   <div class="brand"><div class="logo"><svg width="24" height="24" viewBox="2 2 16 16" aria-hidden="true"><path d="M14.95 5.05A7 7 0 1 0 17 10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M10 8.7L17.6 10L10 11.3Z" fill="#fff" stroke="#fff" stroke-width=".5" stroke-linejoin="round"/><circle cx="10" cy="10" r="1.8" fill="#fff"/><path d="M6.62 11.95L5.67 12.50" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".8"/><path d="M6.10 10.00L5.00 10.00" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".8"/><path d="M6.62 8.05L5.67 7.50" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".8"/><path d="M8.05 6.62L7.50 5.67" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".8"/><path d="M10.00 6.10L10.00 5.00" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".8"/></svg></div>
@@ -450,7 +450,7 @@ const NAT=window.Native||null; /* set by the Android app: vibrates even in silen
 const canVib=!!NAT||typeof navigator.vibrate==='function';
 function iosTick(){try{const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');
   l.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden';l.appendChild(i);document.body.appendChild(l);l.click();setTimeout(()=>l.remove(),50)}catch{}}
-const VER='16 Dec 2026 e',inApp=/; wv\)|FBAN|FBAV|Instagram|GSA\//.test(navigator.userAgent);
+const VER='16 Dec 2026 f',inApp=/; wv\)|FBAN|FBAV|Instagram|GSA\//.test(navigator.userAgent);
 let lastVib=null;
 function buzz(p=[60,50,60]){if(!S.hap)return;if(NAT){try{lastVib=NAT.vibrate(JSON.stringify(p))}catch(e){lastVib='error'}return}if(canVib){try{lastVib=navigator.vibrate(p)}catch(e){lastVib='error'}}}
 function tapBuzz(p){if(!S.hap)return;if(canVib)buzz(p);else iosTick()}
@@ -717,17 +717,18 @@ $('sHapTest').onclick=()=>{if(!S.hap){$('sHapNote').textContent='Haptic buzz is 
 /* ---------- Launch: needle winds round the dial (red, amber, green at the last notch), snaps back, page opens ---------- */
 (function splash(){
   const el=$('splash');if(!el)return;
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.remove();return}
+  const done=()=>{try{window.Native&&Native.splashDone()}catch{}};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.remove();done();return}
   const nd=$('spNd'),bar=$('spBar'),tks=[...el.querySelectorAll('.tk')],END=270,t0=performance.now();
   const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
   function set(a){nd.setAttribute('transform','rotate('+a.toFixed(1)+' 10 10)');bar.setAttribute('stroke-dasharray',a.toFixed(1)+' 400');
-    bar.style.stroke=a>=END-1?'var(--grn)':a>=150?'var(--amb)':'var(--red)';tks.forEach(t=>t.classList.toggle('on',a>=+t.dataset.a-1))}
+    bar.style.stroke=a>=END-1?'#bbf7d0':a>=150?'#fde68a':'#fecaca';tks.forEach(t=>t.classList.toggle('on',a>=+t.dataset.a-1))}
   function frame(now){const t=now-t0;let a;
     if(t<150)a=0;                               // pause
     else if(t<1250)a=END*ease((t-150)/1100);    // wind up 1.1 s
     else if(t<1500)a=END;                       // hold on green
     else if(t<1750)a=END*(1-Math.pow((t-1500)/250,2)) ; // snap back
-    else{set(0);el.classList.add('out');setTimeout(()=>el.remove(),300);return}
+    else{set(0);el.classList.add('out');done();setTimeout(()=>el.remove(),300);return}
     set(Math.max(0,a));requestAnimationFrame(frame)}
   set(0);requestAnimationFrame(frame);
 })();

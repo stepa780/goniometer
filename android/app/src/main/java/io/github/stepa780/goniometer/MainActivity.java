@@ -30,7 +30,9 @@ public class MainActivity extends ComponentActivity {
     static final String HOST = "appassets.androidplatform.net";
     static final String START = "https://" + HOST + "/assets/www/index.html";
 
+    static final int TEAL = 0xFF0F766E, LIGHT = 0xFFF5F7FA;
     WebView web;
+    FrameLayout root;
     Bridge bridge;
     private String pendingText;
     private ActivityResultLauncher<String> saveLauncher;
@@ -40,15 +42,14 @@ public class MainActivity extends ComponentActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(true);
-        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightNavigationBars(true);
+        setLightBars(false); // teal behind the bars while the launch animation plays
 
         // A WebView ignores its own padding, so it sits inside a frame that is padded clear of the
         // status bar, navigation bar, notch and keyboard (Android 15+ always draws apps edge to edge).
         web = new WebView(this);
-        web.setBackgroundColor(0xFFF5F7FA);
-        FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(0xFFF5F7FA);
+        web.setBackgroundColor(TEAL);
+        root = new FrameLayout(this);
+        root.setBackgroundColor(TEAL);
         root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
@@ -109,6 +110,18 @@ public class MainActivity extends ComponentActivity {
     void saveText(String name, String text) {
         pendingText = text;
         saveLauncher.launch(name);
+    }
+
+    /** Called by the web app when the launch animation ends: light background, dark bar icons. */
+    void splashDone() {
+        root.setBackgroundColor(LIGHT);
+        web.setBackgroundColor(LIGHT);
+        setLightBars(true);
+    }
+
+    private void setLightBars(boolean light) {
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(light);
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightNavigationBars(light);
     }
 
     void keepAwake(boolean on) {

@@ -81,6 +81,11 @@ public class Bridge {
     }
 
     @JavascriptInterface
+    public void splashDone() {
+        act.runOnUiThread(act::splashDone);
+    }
+
+    @JavascriptInterface
     public void keepAwake(boolean on) {
         act.runOnUiThread(() -> act.keepAwake(on));
     }
