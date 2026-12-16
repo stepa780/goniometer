@@ -143,7 +143,7 @@ dialog svg.big{display:block;width:100%;max-width:220px;height:auto;margin:0 aut
 
 <!-- HOME -->
 <section class="scr on" id="home">
-  <div class="brand"><div class="logo"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16A8 8 0 0 1 17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M10 16L15 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+  <div class="brand"><div class="logo"><svg width="24" height="24" viewBox="2 2 16 16" aria-hidden="true"><path d="M14.95 5.05A7 7 0 1 0 17 10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M10 8.7L17.6 10L10 11.3Z" fill="#fff" stroke="#fff" stroke-width=".5" stroke-linejoin="round"/><circle cx="10" cy="10" r="1.8" fill="#fff"/><path d="M6.62 11.95L5.67 12.50" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".8"/><path d="M6.10 10.00L5.00 10.00" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".8"/><path d="M6.62 8.05L5.67 7.50" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".8"/><path d="M8.05 6.62L7.50 5.67" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".8"/><path d="M10.00 6.10L10.00 5.00" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".8"/></svg></div>
     <h1>Goniometer</h1><button class="gear" id="bSet" aria-label="Settings and norms"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
   <label class="pt"><span>Patient (optional)</span><input type="text" id="patient" autocomplete="off" placeholder="Name or ID"></label>
   <div class="hero">
@@ -343,7 +343,7 @@ const T = [
  {id:'wext',r:'Elbow and wrist',mv:'Wrist extension',n:'Wrist extension',m:'tilt',s:1,norm:70,src:'AAOS (Greene & Heckman 1994)',pos:'Forearm pronated on a table, hand over the edge, wrist neutral.',pl:'on the back of the hand.',mo:'Lift the hand up.'},
  {id:'hflex',r:'Hip',mv:'Flexion',n:'Hip flexion',m:'tilt',s:1,norm:120,src:'AAOS (Greene & Heckman 1994)',pos:'Supine, legs straight.',pl:'on the front of the mid-thigh, long edge along the femur.',mo:'Bring the knee towards the chest (knee bent), no posterior pelvic tilt.'},
  {id:'hext',r:'Hip',mv:'Extension',n:'Hip extension',m:'tilt',s:1,norm:30,src:'AAOS (Greene & Heckman 1994)',pos:'Prone, legs straight.',pl:'on the back of the mid-thigh, long edge along the femur.',mo:'Lift the straight leg, pelvis flat.'},
- {id:'habd',r:'Hip',mv:'Abduction',n:'Hip abduction',m:'yaw',s:1,norm:45,src:'AAOS (Greene & Heckman 1994)',pos:'Supine, legs straight, pelvis level.',pl:'flat on the front of the mid-thigh, long edge along the femur.',mo:'Slide the leg out to the side.'},
+ {id:'habd',r:'Hip',mv:'Abduction (supine)',n:'Supine hip abduction',m:'yaw',s:1,norm:45,src:'AAOS (Greene & Heckman 1994)',pos:'Supine, legs straight, pelvis level.',pl:'flat on the front of the mid-thigh, long edge along the femur.',mo:'Slide the leg out to the side.'},
  {id:'hir',r:'Hip',mv:'Internal rotation',n:'Hip internal rotation',m:'tilt',s:1,norm:45,src:'AAOS (Greene & Heckman 1994)',pos:'Sitting, hips and knees at 90°, thigh supported.',pl:'on the front of the shin, long edge along the tibia.',mo:'Swing the foot outwards (hip rotates in), no hip hitch.'},
  {id:'her',r:'Hip',mv:'External rotation',n:'Hip external rotation',m:'tilt',s:1,norm:45,src:'AAOS (Greene & Heckman 1994)',pos:'Sitting, hips and knees at 90°, thigh supported.',pl:'on the front of the shin, long edge along the tibia.',mo:'Swing the foot inwards (hip rotates out).'},
  {id:'slr',r:'Hip',mv:'Straight leg raise',n:'Straight leg raise',m:'tilt',s:1,norm:80,src:'Norkin & White; approx.',pos:'Supine, legs straight, other leg flat.',pl:'on the front of the shin, long edge along the tibia.',mo:'Raise the straight leg passively to first firm resistance.'},
@@ -431,7 +431,7 @@ const NAT=window.Native||null; /* set by the Android app: vibrates even in silen
 const canVib=!!NAT||typeof navigator.vibrate==='function';
 function iosTick(){try{const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');
   l.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden';l.appendChild(i);document.body.appendChild(l);l.click();setTimeout(()=>l.remove(),50)}catch{}}
-const VER='16 Dec 2026 c',inApp=/; wv\)|FBAN|FBAV|Instagram|GSA\//.test(navigator.userAgent);
+const VER='16 Dec 2026 d',inApp=/; wv\)|FBAN|FBAV|Instagram|GSA\//.test(navigator.userAgent);
 let lastVib=null;
 function buzz(p=[60,50,60]){if(!S.hap)return;if(NAT){try{lastVib=NAT.vibrate(JSON.stringify(p))}catch(e){lastVib='error'}return}if(canVib){try{lastVib=navigator.vibrate(p)}catch(e){lastVib='error'}}}
 function tapBuzz(p){if(!S.hap)return;if(canVib)buzz(p);else iosTick()}
@@ -475,7 +475,7 @@ function tick(smp){
 }
 function draw(v){
   const n=norm(tid),mx=scaleMax(tid);
-  if(v==null){$('rVal').textContent='–';$('rVal').style.color='#0b1b33';$('fill').style.width='0';$('rPct').innerHTML='<small>norm</small>'+n+'°';$('rPct').style.color='#0b1b33';renderOther(null);return}
+  if(v==null){$('rVal').textContent='–';$('rVal').style.color='#cbd5e1';$('fill').style.width='0';$('rPct').innerHTML='<small>norm</small>'+n+'°';$('rPct').style.color='#0b1b33';renderOther(null);return}
   const zn=zoneOf(v,tid);
   $('rVal').textContent=Math.round(v)+'°';$('rVal').style.color=ZT[zn];
   $('fill').style.width=Math.min(100,v/mx*100)+'%';$('fill').style.background=ZC[zn];

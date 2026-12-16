@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.WindowManager;
+import android.widget.FrameLayout;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -42,10 +43,15 @@ public class MainActivity extends ComponentActivity {
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(true);
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightNavigationBars(true);
 
+        // A WebView ignores its own padding, so it sits inside a frame that is padded clear of the
+        // status bar, navigation bar, notch and keyboard (Android 15+ always draws apps edge to edge).
         web = new WebView(this);
         web.setBackgroundColor(0xFFF5F7FA);
-        setContentView(web);
-        ViewCompat.setOnApplyWindowInsetsListener(web, (v, insets) -> {
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(0xFFF5F7FA);
+        root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets i = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
             v.setPadding(i.left, i.top, i.right, i.bottom);
             return WindowInsetsCompat.CONSUMED;
