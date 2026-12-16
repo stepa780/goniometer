@@ -6,7 +6,7 @@ installs to the home screen ("Add to Home Screen") and works offline once it's l
 ## Use
 
 1. Enter a patient name or ID (optional).
-2. **Plan a test list** (tick tests, or tap a quick set such as *Lumbar screen*), or **Select as you go**
+2. **Plan a test list** (tick tests, or tap a quick set such as *Lumbar screen*), or **tap a body area** to select as you go
    (pick one test, measure it, then pick the next).
 3. The measuring screen has **Joint** and **Movement** menus at the top (switch test at any time),
    **LEFT** / **RIGHT** quick buttons (blue / violet, showing what's saved), and a drawing of where the

@@ -5,25 +5,26 @@
 <title>Goniometer</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Phone inclinometer for joint range of motion: zero, move to end range, record. Red / amber / green against literature norms, left/right quick switch, phone placement pictures and a saved summary table.">
-<meta name="theme-color" content="#f3f5f8">
+<meta name="theme-color" content="#f5f7fa">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Goniometer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
 /* VOICE: clinical, calm, readable at arm's length.
-   IDEA: a clinic measuring sheet with a vertical gauge: bar fills towards the norm, the other side marked on it.
-   PICTURE: the gauge on the measuring screen, plus a drawing of where the phone goes for each test.
-   COLOUR and TYPE: white and pale slate, navy ink, blue for left, violet for right, red/amber/green only for results.
-   LAYOUT: one phone column; joint and movement menus on top, side buttons, placement card, gauge, Zero + Record. */
-:root{--bg:#f3f5f8;--card:#fff;--ink:#0f1b2d;--mut:#5b6678;--line:#dde2ea;--acc:#0f1b2d;--onacc:#fff;
-  --red:#dc2626;--amb:#d97706;--grn:#16a34a;--left:#2563eb;--right:#9333ea;--phone:#0ea5e9}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1420;--card:#172131;--ink:#eef2f8;--mut:#9aa6b8;--line:#2a3547;--acc:#eef2f8;--onacc:#0e1420}}
+   IDEA: a clinic record card: white cards on pale slate, one teal action colour.
+   PICTURE: the measuring card: big angle, a bar filling towards the norm with the other side marked.
+   COLOUR and TYPE: Inter; navy ink, teal actions, blue left, violet right, red/amber/green only for results.
+   LAYOUT: one phone column; menus on top, side switch, placement card, measuring card, Zero + Record. */
+:root{--bg:#f5f7fa;--card:#fff;--ink:#0b1b33;--mut:#64748b;--line:#e3e8ef;--acc:#0f766e;--onacc:#fff;
+  --red:#dc2626;--amb:#d97706;--grn:#16a34a;--left:#2563eb;--right:#7c3aed;--phone:#0f766e}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 .scr{display:none;min-height:100%;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);max-width:720px;margin:0 auto}
 .scr.on{display:block}
 h1{font-size:32px;line-height:1.1;margin:8px 0 4px}h2{font-size:20px;margin:24px 0 8px}
@@ -32,7 +33,7 @@ button,select,input{font:inherit;color:inherit}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
 .btn.pri{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
 .btn.wide{width:100%}
-.btn:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #0f766e;outline-offset:2px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>.btn{flex:1 1 140px}
 .card{background:var(--card);border-radius:16px;padding:14px 16px;margin:10px 0}
 input[type=text],input[type=number],select{min-height:44px;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);width:100%}
@@ -42,59 +43,83 @@ label.f{display:block;margin:10px 0}label.f span{display:block;font-size:14px;co
 /* picker */
 .grp h2{margin:20px 0 6px}
 .t{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--card)}
-.t input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:#2563eb}
+.t input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:#0f766e}
 .t svg{width:44px;height:52px;flex:none}
-.t b{display:block}.t .sm{color:var(--mut)}.t.sel{border-color:#2563eb;box-shadow:inset 0 0 0 1px #2563eb}
+.t b{display:block}.t .sm{color:var(--mut)}.t.sel{border-color:#0f766e;box-shadow:inset 0 0 0 1px #0f766e}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.chip{min-height:38px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;font-weight:600}
 .bar{position:sticky;bottom:0;padding:12px 0 calc(env(safe-area-inset-bottom) + 4px);background:linear-gradient(transparent,var(--bg) 30%)}
 /* measuring screen: always light, for contrast in a bright clinic */
-#run{--bg:#f3f5f8;--card:#fff;--ink:#0f1b2d;--mut:#5b6678;--line:#dde2ea;background:var(--bg);color:var(--ink);max-width:560px;height:100dvh;min-height:0;overflow:hidden;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px)}
+#run{background:var(--bg);color:var(--ink);max-width:560px;height:100dvh;min-height:0;overflow:hidden;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px)}
 #run.on{display:flex}
 .rtop{display:flex;gap:8px;align-items:center}
-.rtop select{flex:1;font-weight:700;min-height:46px;background:#fff;border-color:var(--line);color:var(--ink)}
+.rtop select{flex:1;font-weight:700;min-height:46px;background:#fff;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-size:15px}
+.rtop #rMove{flex:1.3}
 .rtop select:disabled{opacity:.45}
-.rtop select.hl{border:2px solid #2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.28);animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 9px rgba(37,99,235,.06)}}
-.hint{display:none;font-size:17px;font-weight:700;color:#2563eb;padding:2px 4px}
+.rtop select.hl{border:2px solid var(--acc);box-shadow:0 0 0 4px rgba(15,118,110,.28);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px rgba(15,118,110,.06)}}
+.hint{display:none;font-size:17px;font-weight:700;color:var(--acc);padding:2px 4px}
 #run.choose .hint{display:block}
 #run.choose>:not(.rtop):not(.hint):not(.flash){opacity:.2;filter:grayscale(1);pointer-events:none}
-.sb.skip{flex:0 0 78px;font-size:16px;color:var(--ink)}
+.sb.skip{flex:0 0 70px;font-size:15px;color:#475569;background:transparent;box-shadow:none}
 @media(prefers-reduced-motion:reduce){.rtop select.hl{animation:none}}
-.rtop .ico{background:#fff;border:1px solid var(--line);color:var(--ink);font-size:18px;flex:none}
-.sides{display:flex;gap:8px}
-.sb{flex:1;min-height:56px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--mut);font-size:20px;font-weight:800;cursor:pointer;line-height:1.1;letter-spacing:.02em}
-.sb small{display:block;font-size:13px;font-weight:600;letter-spacing:0;margin-top:2px}
-.sb.L.on{background:var(--left);border-color:var(--left);color:#fff}.sb.R.on{background:var(--right);border-color:var(--right);color:#fff}
-.sb.mid{background:#e8ecf2;color:var(--ink);cursor:default}
+.rtop .ico{background:#fff;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-size:18px;flex:none}
+.sides{display:flex;gap:4px;background:#e8edf3;border-radius:14px;padding:4px}
+.sb{flex:1;min-height:52px;border-radius:11px;border:0;background:transparent;color:#475569;font-size:17px;font-weight:800;cursor:pointer;line-height:1.15}
+.sb small{display:block;font-size:12px;font-weight:600;margin-top:1px;color:var(--mut)}
+.sb.L:not(.on){color:var(--left)}.sb.R:not(.on){color:var(--right)}
+.sb:not(.on):not(.skip):not(.mid){background:#fff;box-shadow:0 1px 2px rgba(11,27,51,.08)}
+.sb.L.on{background:var(--left);color:#fff}.sb.R.on{background:var(--right);color:#fff}.sb.on small{color:#fff;opacity:.85}
+.sb.mid{background:#fff;color:var(--ink);cursor:default}
 .place{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 12px 8px 8px;cursor:pointer;color:var(--ink)}
-.place svg{width:104px;height:122px;flex:none;background:#f3f6fa;border-radius:12px}
-.place .tx{font-size:14px;line-height:1.35;color:#3a4558}.place .tx b{color:var(--ink)}
+.place svg{width:96px;height:112px;flex:none;background:#f1f5f9;border-radius:12px}
+.place .tx{font-size:14px;line-height:1.4;color:#334155}.place .tx b{color:var(--ink)}
 .place .pg{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}
-.place .more{display:block;font-size:12px;color:#2563eb;font-weight:600;margin-top:4px}
-.meter{flex:1;display:flex;gap:16px;min-height:150px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
-.gauge{position:relative;width:54px;flex:none;border-radius:14px;overflow:hidden;background:#eef1f5}
-.gauge .z{position:absolute;left:0;right:0;border-radius:0;padding:0;min-width:0}
-.gauge .fill{position:absolute;left:0;right:0;bottom:0;height:0;transition:height .08s linear}
-.gauge .nl{position:absolute;left:0;right:0;height:3px;background:var(--ink)}
-.gauge .om{position:absolute;left:-2px;right:-2px;height:0;border-top:3px dashed;display:none}
-.read{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px}
-.read .lab{font-size:13px;font-weight:700;color:var(--mut)}
-.read .big{font-size:clamp(64px,22vw,112px);font-weight:800;line-height:.95;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.read .pc{font-size:16px;color:#3a4558;font-weight:600}
-.read .oth{border-top:1px solid var(--line);padding-top:8px;margin-top:4px;display:flex;gap:16px;flex-wrap:wrap}
-.read .oth div{font-size:13px;font-weight:600;color:var(--mut)}.read .oth b{display:block;font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums}
-.read .stat{font-size:14px;color:var(--mut);min-height:20px}
+.place .more{display:block;font-size:13px;color:var(--acc);font-weight:600;margin-top:4px}
+.meter{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:150px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.mhead{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700}
+.mhead .lab{letter-spacing:.04em;text-transform:uppercase}.mhead .stat{color:var(--mut);font-weight:600}
+.mnum{display:flex;align-items:baseline;gap:10px}
+.big{font-size:clamp(72px,26vw,112px);font-weight:800;line-height:.9;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.pc{font-size:18px;font-weight:800;line-height:1.1}.pc small{display:block;font-size:13px;font-weight:600;color:var(--mut)}
+.hbar{position:relative;height:16px;border-radius:99px;background:#eef1f5}
+.hbar .z{position:absolute;top:0;bottom:0;border-radius:0;padding:0;min-width:0}
+.hbar #zR{border-radius:99px 0 0 99px}.hbar #zG{border-radius:0 99px 99px 0}
+.hbar .fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;transition:width .08s linear}
+.hbar .nl{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1px;border-radius:2px;background:var(--ink)}
+.hbar .om{position:absolute;top:-8px;bottom:-8px;width:0;border-left:3px dashed;display:none}
+.scale{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--mut)}
+.oth{display:flex;gap:10px}
+.oth>div{flex:1;background:#f5f7fa;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:600;color:var(--mut)}
+.oth b{display:block;font-size:22px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
 .btns{display:flex;gap:10px}
 .bz,.br{min-height:clamp(76px,12vh,104px);border-radius:18px;font-size:22px;font-weight:800;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .bz{flex:1;background:#fff;border:2px solid var(--ink);color:var(--ink)}
-.br{flex:2;background:var(--ink);border:2px solid var(--ink);color:#fff}
+.br{flex:2;background:var(--acc);border:2px solid var(--acc);color:#fff}
 .bz small,.br small{display:block;font-size:13px;font-weight:600;opacity:.75}
 .bz:disabled,.br:disabled{opacity:.35;cursor:default}
-.br.end{background:#fff;color:#5b6678;border-color:#c3cad6}.br.arm{background:#dc2626;border-color:#dc2626;color:#fff}
+.br.end{background:#fff;color:var(--mut);border-color:#cbd5e1}.br.arm{background:#dc2626;border-color:#dc2626;color:#fff}
 .bz.busy{background:#e8ecf2}
 .flash{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 0 0 var(--grn);transition:box-shadow .25s}
 .flash.on{box-shadow:inset 0 0 0 14px var(--grn)}
 .warn{padding:8px 10px;border-radius:10px;background:#fde8e8;color:#8a1c1c;font-size:14px;display:none}
+/* home */
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}.brand h1{flex:1;margin:0;font-size:24px;font-weight:800}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--acc);display:grid;place-items:center}
+.gear{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.pt{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.pt span{display:block;font-size:12px;font-weight:600;color:var(--mut)}
+.pt input{border:0;padding:2px 0;min-height:0;font-size:17px;font-weight:600;background:transparent;outline:none}
+.hero{background:var(--acc);color:#fff;border-radius:18px;padding:16px;margin:12px 0}
+.hero .k{font-size:13px;font-weight:600;opacity:.85}.hero .ht{font-size:20px;font-weight:800;margin:2px 0 12px}
+.hero .row .btn{min-height:46px;border-radius:12px;font-size:15px;font-weight:700;background:#fff;color:var(--acc);border:0}
+.hero .row .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55)}
+.sect{font-size:13px;font-weight:700;color:var(--mut);margin:16px 2px 8px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{min-height:72px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;text-align:left;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;justify-content:space-between}
+.tile b{font-size:15px}.tile span{font-size:12px;color:var(--mut);font-weight:500}.tile span.dn{color:var(--acc);font-weight:700}
+.list{background:#fff;border:1px solid var(--line);border-radius:14px;padding:2px 14px}
+.list button{display:flex;width:100%;justify-content:space-between;gap:10px;padding:12px 0;border:0;border-bottom:1px solid #eef2f6;background:none;cursor:pointer;font-size:15px;color:var(--ink);text-align:left}
+.list button:last-child{border-bottom:0}.list button span{color:var(--mut)}
 /* summary */
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
@@ -107,36 +132,33 @@ td small{display:block;color:var(--mut);font-size:12px}
 .scroll{overflow-x:auto}
 .hist{display:flex;align-items:center;gap:10px}.hist>div{flex:1}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:8px 0}
-dialog{max-height:90dvh;overflow:auto;border:0;border-radius:18px;padding:18px;width:min(92vw,520px);background:#fff;color:#0f1b2d}
+dialog{max-height:90dvh;overflow:auto;border:0;border-radius:18px;padding:18px;width:min(92vw,520px);background:#fff;color:var(--ink)}
 dialog::backdrop{background:#0008}
 dialog svg.big{display:block;width:100%;max-width:220px;height:auto;margin:0 auto 8px;background:#f3f6fa;border-radius:14px}
 .sr{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
 @media(max-height:700px){.place svg{width:76px;height:88px}.sb{min-height:48px;font-size:18px}}
 @media print{.noprint,.bar,.top .ico{display:none!important}body{background:#fff;color:#000}.scr{display:none!important}#sum{display:block!important}}
-@media(prefers-reduced-motion:reduce){.flash,.gauge .fill{transition:none}}
+@media(prefers-reduced-motion:reduce){.flash,.hbar .fill{transition:none}}
 </style>
 </head>
 <body>
 
 <!-- HOME -->
 <section class="scr on" id="home">
-  <h1>Goniometer</h1>
-  <p class="mut">Sit the phone on the landmark, press <b>Zero</b>, take the joint to end range, press <b>Record</b>.</p>
-  <div class="card">
-    <label class="f"><span>Patient name or ID (optional)</span><input type="text" id="patient" autocomplete="off"></label>
-    <div class="row">
-      <button class="btn pri" id="bPlan">Plan a test list</button>
-      <button class="btn" id="bAsGo">Select as you go</button>
-    </div>
-    <p class="sm mut" id="resumeNote"></p>
-    <button class="btn wide" id="bResume" style="display:none;margin-top:6px">Resume current session</button>
+  <div class="brand"><div class="logo"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16A8 8 0 0 1 17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M10 16L15 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+    <h1>Goniometer</h1><button class="gear" id="bSet" aria-label="Settings and norms"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <label class="pt"><span>Patient (optional)</span><input type="text" id="patient" autocomplete="off" placeholder="Name or ID"></label>
+  <div class="hero">
+    <div class="k" id="heroK">Start measuring</div>
+    <div class="ht" id="heroT">Pick a body area below</div>
+    <div class="row"><button class="btn" id="bPlan">Planned list</button><button class="btn ghost" id="bResume">Summary</button></div>
   </div>
-  <div class="row">
-    <button class="btn" id="bHist">Saved sessions</button>
-    <button class="btn" id="bSet">Settings and norms</button>
-  </div>
+  <div class="sect">Body areas</div>
+  <div class="tiles" id="tiles"></div>
+  <div class="sect" id="recentH">Recent</div>
+  <div class="list" id="recent"></div>
   <p class="sm mut" id="sensNote" style="margin-top:16px"></p>
-  <p class="sm mut">Readings come from the phone's orientation sensors (gyroscope and accelerometer). Phone sensors are typically accurate to about ±1–3°; skin movement and placement matter more. Use the same landmarks every time. A screening tool, not a replacement for clinical judgement.</p>
+  <p class="sm mut" style="margin-top:14px">Readings come from the phone's orientation sensors. Phone sensors are typically accurate to about ±1–3°; skin movement and placement matter more. Use the same landmarks every time. A screening tool, not a replacement for clinical judgement.</p>
 </section>
 
 <!-- PICKER -->
@@ -159,8 +181,8 @@ dialog svg.big{display:block;width:100%;max-width:220px;height:auto;margin:0 aut
   <div class="sides" id="rSides">
     <button class="sb L" id="sL">LEFT<small></small></button>
     <button class="sb R" id="sR">RIGHT<small></small></button>
-    <button class="sb mid" id="sM" tabindex="-1">MIDLINE<small>single measure</small></button>
-    <button class="sb skip" id="sSkip">Skip<small>this one</small></button>
+    <button class="sb mid" id="sM" tabindex="-1">Midline<small>single measure</small></button>
+    <button class="sb skip" id="sSkip">Skip</button>
   </div>
   <button class="place" id="rPlace" aria-label="Phone placement, tap for full instructions">
     <svg id="rFig" viewBox="0 0 120 140" aria-hidden="true"></svg>
@@ -168,17 +190,11 @@ dialog svg.big{display:block;width:100%;max-width:220px;height:auto;margin:0 aut
   </button>
   <div class="warn" id="rWarn"></div>
   <div class="meter">
-    <div class="gauge" id="gauge" aria-hidden="true">
-      <div class="z" id="zG" style="background:#dcf3e4"></div><div class="z" id="zA" style="background:#fdeccc"></div><div class="z" id="zR" style="background:#fbe0e0"></div>
-      <div class="fill" id="fill"></div><div class="nl" id="nl"></div><div class="om" id="om"></div>
-    </div>
-    <div class="read">
-      <div class="lab" id="rLab">Left, live</div>
-      <div class="big" id="rVal">–</div>
-      <div class="pc" id="rPct"></div>
-      <div class="stat" id="rStat"></div>
-      <div class="oth" id="rOth"></div>
-    </div>
+    <div class="mhead"><span class="lab" id="rLab">Left · live</span><span class="stat" id="rStat"></span></div>
+    <div class="mnum"><span class="big" id="rVal">–</span><span class="pc" id="rPct"></span></div>
+    <div class="hbar" id="gauge" aria-hidden="true"><div class="z" id="zR" style="background:#fde2e1"></div><div class="z" id="zA" style="background:#fdf0d5"></div><div class="z" id="zG" style="background:#dcf5e6"></div><div class="fill" id="fill"></div><div class="nl" id="nl"></div><div class="om" id="om"></div></div>
+    <div class="scale"><span>0°</span><span id="rScale"></span></div>
+    <div class="oth" id="rOth"></div>
   </div>
   <div class="btns" id="bM">
     <button class="bz" id="bZero">Zero<small>start position</small></button>
@@ -235,7 +251,7 @@ dialog svg.big{display:block;width:100%;max-width:220px;height:auto;margin:0 aut
   <div id="normList"></div>
 </section>
 
-<dialog id="dlg"><div id="dlgBody"></div><div class="row" style="margin-top:14px"><button class="btn pri wide" id="dlgOk" style="background:#0f1b2d;color:#fff">OK</button></div></dialog>
+<dialog id="dlg"><div id="dlgBody"></div><div class="row" style="margin-top:14px"><button class="btn pri wide" id="dlgOk" style="background:#0f766e;color:#fff">OK</button></div></dialog>
 <input type="checkbox" switch id="hapSw" class="sr" aria-hidden="true" tabindex="-1"><label for="hapSw" id="hapLb" class="sr"></label>
 
 <script>
@@ -301,7 +317,7 @@ function figSVG(id,side){
     const n=Math.hypot(hx,hy),ux=hx/n,uy=hy/n,b1=[x1-ux*7-uy*4,y1-uy*7+ux*4],b2=[x1-ux*7+uy*4,y1-uy*7-ux*4];
     s+='<path d="M'+x0.toFixed(1)+' '+y0.toFixed(1)+' A'+r+' '+R+' 0 '+lg+' '+sw+' '+x1.toFixed(1)+' '+y1.toFixed(1)+'" fill="none" stroke="#0f1b2d" stroke-width="2.2" stroke-dasharray="5 3"/>'+
        '<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+' L'+b1[0].toFixed(1)+' '+b1[1].toFixed(1)+' L'+b2[0].toFixed(1)+' '+b2[1].toFixed(1)+'Z" fill="#0f1b2d"/>'}
-  s+='<rect x="'+(px-pw/2)+'" y="'+(py-ph/2)+'" width="'+pw+'" height="'+ph+'" rx="1.8" fill="#0ea5e9" stroke="#0f1b2d" stroke-width="1.3" transform="rotate('+pr+' '+px+' '+py+')"/>';
+  s+='<rect x="'+(px-pw/2)+'" y="'+(py-ph/2)+'" width="'+pw+'" height="'+ph+'" rx="1.8" fill="#14b8a6" stroke="#0b1b33" stroke-width="1.3" transform="rotate('+pr+' '+px+' '+py+')"/>';
   return side==='R'?'<g transform="translate(120 0) scale(-1 1)">'+s+'</g>':s;
 }
 
@@ -448,29 +464,31 @@ function tick(smp){
 }
 function draw(v){
   const n=norm(tid),mx=scaleMax(tid);
-  if(v==null){$('rVal').textContent='–';$('rVal').style.color='#0f1b2d';$('fill').style.height='0';$('rPct').textContent='Norm '+n+'°';return}
+  if(v==null){$('rVal').textContent='–';$('rVal').style.color='#0b1b33';$('fill').style.width='0';$('rPct').innerHTML='<small>norm</small>'+n+'°';$('rPct').style.color='#0b1b33';renderOther(null);return}
   const zn=zoneOf(v,tid);
   $('rVal').textContent=Math.round(v)+'°';$('rVal').style.color=ZT[zn];
-  $('fill').style.height=Math.min(100,v/mx*100)+'%';$('fill').style.background=ZC[zn];
-  $('rPct').textContent=Math.round(v/n*100)+'% of '+n+'° norm';
+  $('fill').style.width=Math.min(100,v/mx*100)+'%';$('fill').style.background=ZC[zn];
+  $('rPct').innerHTML=Math.round(v/n*100)+'%<small>of norm</small>';$('rPct').style.color=ZT[zn];
   $('rStat').textContent=st==='measuring'&&TM[tid].m!=='abs'?'Peak '+Math.round(peak)+'°':'';
   renderOther(v);
 }
 function renderGauge(){
   const n=norm(tid),mx=scaleMax(tid),g=n*S.green/100,a=n*S.amber/100,pc=x=>Math.min(100,x/mx*100);
-  Object.assign($('zR').style,{bottom:'0',height:pc(a)+'%'});Object.assign($('zA').style,{bottom:pc(a)+'%',height:(pc(g)-pc(a))+'%'});
-  Object.assign($('zG').style,{bottom:pc(g)+'%',top:'0'});$('nl').style.bottom='calc('+pc(n)+'% - 1px)';
+  Object.assign($('zR').style,{left:'0',width:pc(a)+'%'});Object.assign($('zA').style,{left:pc(a)+'%',width:(pc(g)-pc(a))+'%'});
+  Object.assign($('zG').style,{left:pc(g)+'%',right:'0'});$('nl').style.left=pc(n)+'%';
   const o=TM[tid].s&&res(tid,other(side));
   $('om').style.display=o?'block':'none';
-  if(o){$('om').style.bottom=pc(o.value)+'%';$('om').style.borderColor=side==='L'?'var(--right)':'var(--left)'}
+  if(o){$('om').style.left=pc(o.value)+'%';$('om').style.borderColor=side==='L'?'var(--right)':'var(--left)'}
+  $('rScale').innerHTML=(o?'<span style="color:'+(side==='L'?'var(--right)':'var(--left)')+'">┆ '+sideName(other(side))+' '+Math.round(o.value)+'°</span> · ':'')+'▮ Norm '+n+'°';
 }
 function renderOther(v){
   const t=TM[tid];let h='';
   if(t.s){const o=res(tid,other(side)),me=res(tid,side);
-    h+='<div><span style="color:'+(side==='L'?'var(--right)':'var(--left)')+'">- - </span>'+sideName(other(side))+', recorded<b>'+(o?Math.round(o.value)+'°':'–')+'</b></div>';
+    h+='<div>'+sideName(other(side))+' recorded<b>'+(o?Math.round(o.value)+'°':'–')+'</b></div>';
     const val=v!=null?v:me?me.value:null;
-    if(o&&val!=null){const m=Math.max(o.value,val),gp=m?Math.round(Math.abs(o.value-val)/m*100):0;h+='<div>L/R gap<b style="color:'+(gp>=15?'var(--red)':'inherit')+'">'+gp+'%</b></div>'}}
-  else h='<div>Midline test: one measure</div>';
+    const gp=o&&val!=null?(Math.max(o.value,val)?Math.round(Math.abs(o.value-val)/Math.max(o.value,val)*100):0):null;
+    h+='<div>L/R gap<b style="color:'+(gp>=15?'var(--red)':'inherit')+'">'+(gp==null?'–':gp+'%')+'</b></div>'}
+  else h='<div>Midline<b>one measure</b></div><div>Norm<b>'+norm(tid)+'°</b></div>';
   $('rOth').innerHTML=h;
 }
 function setButtons(kind){
@@ -500,7 +518,7 @@ function startChoose(level,msg){
 function renderSides(){
   const t=TM[tid];
   ['L','R'].forEach(s=>{const b=$('s'+s),r=res(tid,s);b.style.display=t.s?'':'none';b.classList.toggle('on',side===s);
-    b.querySelector('small').textContent=r?Math.round(r.value)+'° saved':(side===s?'measuring':'tap to switch')});
+    b.firstChild.textContent=s==='L'?'Left':'Right';b.querySelector('small').textContent=r?Math.round(r.value)+'° saved':(side===s?'measuring':'tap to switch')});
   $('sM').style.display=t.s?'none':'';
 }
 function finishSet(){ // nothing left in this movement or set
@@ -514,7 +532,7 @@ function setTest(id,sd,quiet){
   fillMenus();renderSides();renderGauge();
   $('rFig').innerHTML=figSVG(id,side);$('rPl').textContent=t.pl.charAt(0).toUpperCase()+t.pl.slice(1);
   $('rProg').textContent=t.n+(setQ&&setQ.includes(id)?' · '+(setQ.indexOf(id)+1)+' of '+setQ.length+' in '+t.r.toLowerCase():plan?(plan.includes(id)?' · test '+(plan.indexOf(id)+1)+' of '+plan.length:' · extra test'):'');
-  $('rLab').textContent=(t.s?sideName(side):'Midline')+(t.m==='abs'?', shin angle':', live');
+  $('rLab').textContent=(t.s?sideName(side):'Midline')+(t.m==='abs'?' · shin angle':' · live');$('rLab').style.color=side==='L'?'var(--left)':side==='R'?'var(--right)':'var(--ink)';
   draw(null);renderOther(null);$('rStat').textContent='';
   if(t.m==='yaw'&&last&&!last.R)warn('Rotation tests need a gyroscope, which this device is not reporting.');
   if(t.m==='abs'){st='measuring';zeroT=performance.now();setButtons('rec')}else setButtons('zero');
@@ -545,8 +563,8 @@ function record(auto){
   cur.updated=Date.now();saveAll();
   st='done';setButtons('done');renderSides();fillMenus();renderGauge();
   const zn=zoneOf(val,tid);$('rVal').textContent=Math.round(val)+'°';$('rVal').style.color=ZT[zn];
-  $('fill').style.height=Math.min(100,val/scaleMax(tid)*100)+'%';$('fill').style.background=ZC[zn];
-  $('rPct').textContent=Math.round(val/norm(tid)*100)+'% of '+norm(tid)+'° norm';
+  $('fill').style.width=Math.min(100,val/scaleMax(tid)*100)+'%';$('fill').style.background=ZC[zn];
+  $('rPct').innerHTML=Math.round(val/norm(tid)*100)+'%<small>of norm</small>';$('rPct').style.color=ZT[zn];
   $('rStat').textContent='Saved'+(trial.length>1?' · trials '+trial.map(Math.round).join(', '):'');renderOther(null);
   const nx=nextOf();$('aNext').innerHTML='Next<small>'+(nx?(nx[0]===tid?sideName(nx[1])+' side':esc(TM[nx[0]].n)):setQ?(plan?'back to the plan':'choose next body area'):plan?'summary':'choose next movement')+'</small>';
   say(Math.round(val)+' degrees.');
@@ -584,10 +602,11 @@ $('rPlace').onclick=()=>{const t=TM[tid];info('<svg class="big" viewBox="0 0 120
 /* ---------- Sessions ---------- */
 function newSession(){cur={id:'s'+Date.now(),created:Date.now(),updated:Date.now(),patient:$('patient').value.trim(),results:[]};sessions.unshift(cur);saveAll()}
 function ensureSession(){if(!cur)newSession()}
-async function run(ids,startId){
+async function run(ids,startId,area){
   unlockAudio();const ok=await enableSensors();if(!ok)return;
   plan=ids;setQ=null;skipped=new Set();show('run');wake(true);
   if(ids){setTest(ids[0],S.first);return}
+  if(area){setTest(T.find(t=>t.r===area).id,S.first,true);startChoose('move');return}
   setTest(startId||T[0].id,S.first,true);startChoose('area');
 }
 
@@ -644,7 +663,6 @@ function renderHist(){
 $('hList').onclick=e=>{const o=e.target.closest('[data-o]'),d=e.target.closest('[data-d]');
   if(o){cur=sessions.find(s=>s.id===o.dataset.o);saveAll();openSummary()}
   if(d&&confirm('Delete this session?')){sessions=sessions.filter(s=>s.id!==d.dataset.d);if(cur&&cur.id===d.dataset.d)cur=null;saveAll();renderHist()}};
-$('bHist').onclick=()=>{renderHist();show('hist')};
 
 /* ---------- Settings ---------- */
 function renderSet(){
@@ -660,16 +678,26 @@ $('sHapTest').onclick=()=>{if(!S.hap){$('sHapNote').textContent='Haptic buzz is 
   $('sHapNote').textContent=navigator.vibrate?'You should feel two buzzes. If not, check the phone\'s vibration settings (Settings → Sounds and vibration → Vibration intensity, touch feedback).':'This browser does not allow web pages to vibrate (iPhone Safari). You get the chime and green screen flash instead.'};
 
 /* ---------- Home ---------- */
+function sameSession(){const p=$('patient').value.trim();return cur&&(!cur.results.length||(cur.patient||'')===p)}
 function renderHome(){
-  const r=cur&&cur.results.length;$('bResume').style.display=r?'':'none';
-  $('resumeNote').textContent=r?'Session in progress: '+(cur.patient||'unnamed')+', '+cur.results.length+' measures saved.':'';
   if(cur&&cur.patient&&!$('patient').value)$('patient').value=cur.patient;
+  const live=sameSession()&&cur.results.length;
+  $('heroK').textContent=live?'Session in progress · '+cur.results.length+' measure'+(cur.results.length>1?'s':'')+' saved':'Start measuring';
+  $('heroT').textContent=live?'Continue with a body area below':'Pick a body area below';
+  $('bResume').style.display=live?'':'none';
+  $('tiles').innerHTML=REG.map(r=>{const ts=T.filter(t=>t.r===r),d=live?ts.filter(t=>res(t.id,'L')||res(t.id,'R')||res(t.id,'')).length:0;
+    return'<button class="tile" data-area="'+r+'"><b>'+r+'</b><span'+(d?' class="dn"':'')+'>'+(d?d+' of '+ts.length+' done':ts.length+' movements')+'</span></button>'}).join('');
+  const rec=sessions.filter(x=>x!==cur||!live).slice(0,3);
+  $('recentH').style.display=$('recent').style.display=rec.length?'':'none';
+  $('recent').innerHTML=rec.map(x=>'<button data-o="'+x.id+'"><b>'+esc(x.patient||'Unnamed')+'</b><span>'+new Date(x.created).toLocaleDateString([], {day:'numeric',month:'short'})+' · '+x.results.length+' measures</span></button>').join('')+(sessions.length>3?'<button id="bHist"><b>All saved sessions</b><span>'+sessions.length+' ›</span></button>':'');
   $('sensNote').textContent=(location.protocol!=='https:'&&!/^(localhost|127\.)/.test(location.hostname))?'Open this page over https so the phone shares its motion sensors.':'';
 }
-$('bPlan').onclick=()=>{cur=null;openPicker()};
-$('bAsGo').onclick=()=>{cur=null;ensureSession();run(null)};
+function startFresh(){if(!sameSession())cur=null;ensureSession();if(!cur.results.length)cur.patient=$('patient').value.trim();saveAll()}
+$('tiles').onclick=e=>{const b=e.target.closest('[data-area]');if(!b)return;startFresh();run(null,null,b.dataset.area)};
+$('recent').onclick=e=>{const o=e.target.closest('[data-o]');if(o){cur=sessions.find(x=>x.id===o.dataset.o);saveAll();openSummary()}else if(e.target.closest('#bHist')){renderHist();show('hist')}};
+$('bPlan').onclick=()=>{if(!sameSession())cur=null;openPicker()};
 $('bResume').onclick=()=>openSummary();
-$('patient').onchange=()=>{if(cur){cur.patient=$('patient').value.trim();saveAll()}};
+$('patient').onchange=()=>{if(cur&&!cur.results.length){cur.patient=$('patient').value.trim();saveAll()}renderHome()};
 renderHome();
 
 /* demo hook for desktop testing: ?demo adds keyboard tilt (↑/↓) */
