@@ -100,6 +100,16 @@ label.f{display:block;margin:10px 0}label.f span{display:block;font-size:14px;co
 .flash{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 0 0 var(--grn);transition:box-shadow .25s}
 .flash.on{box-shadow:inset 0 0 0 14px var(--grn)}
 .warn{padding:8px 10px;border-radius:10px;background:#fde8e8;color:#8a1c1c;font-size:14px;display:none}
+/* launch animation */
+#splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;transition:opacity .25s ease}
+#splash.out{opacity:0;pointer-events:none}
+#splash svg{width:min(56vw,240px);height:auto;overflow:visible}
+#splash .trk{fill:none;stroke:#dfe5ec;stroke-width:2.4;stroke-linecap:round}
+#splash .bar{fill:none;stroke:var(--red);stroke-width:2.4;stroke-linecap:round;transition:stroke .15s}
+#splash .tk{stroke:#b6c0cc;stroke-width:.8;stroke-linecap:round;transition:stroke .15s}
+#splash .tk.on{stroke:var(--ink)}
+#splash .nd{fill:var(--ink)}
+#splash .nm{margin-top:18px;font-size:22px;font-weight:800;color:var(--ink);text-align:center;letter-spacing:-.01em}
 /* home */
 .brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}.brand h1{flex:1;margin:0;font-size:24px;font-weight:800}
 .logo{width:36px;height:36px;border-radius:10px;background:var(--acc);display:grid;place-items:center}
@@ -142,6 +152,10 @@ dialog svg.big{display:block;width:100%;max-width:220px;height:auto;margin:0 aut
 <body>
 
 <!-- HOME -->
+<div id="splash" aria-hidden="true"><div>
+  <svg viewBox="2 2 16 16"><path class="trk" d="M17 10A7 7 0 1 1 14.95 5.05"/><path class="bar" id="spBar" pathLength="315" d="M17 10A7 7 0 1 1 14.95 5.05" stroke-dasharray="0 400"/><path class="tk" data-a="45" d="M12.55 12.55L13.46 13.46"/><path class="tk" data-a="90" d="M10.00 13.60L10.00 14.90"/><path class="tk" data-a="135" d="M7.45 12.55L6.54 13.46"/><path class="tk" data-a="180" d="M6.40 10.00L5.10 10.00"/><path class="tk" data-a="225" d="M7.45 7.45L6.54 6.54"/><path class="tk" data-a="270" d="M10.00 6.40L10.00 5.10"/>
+    <g id="spNd"><path class="nd" d="M10 8.7L17.6 10L10 11.3Z" stroke="#0b1b33" stroke-width=".5" stroke-linejoin="round"/><circle class="nd" cx="10" cy="10" r="1.8"/></g></svg>
+  <div class="nm">Goniometer</div></div></div>
 <section class="scr on" id="home">
   <div class="brand"><div class="logo"><svg width="24" height="24" viewBox="2 2 16 16" aria-hidden="true"><path d="M14.95 5.05A7 7 0 1 0 17 10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M10 8.7L17.6 10L10 11.3Z" fill="#fff" stroke="#fff" stroke-width=".5" stroke-linejoin="round"/><circle cx="10" cy="10" r="1.8" fill="#fff"/><path d="M6.62 11.95L5.67 12.50" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".8"/><path d="M6.10 10.00L5.00 10.00" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".8"/><path d="M6.62 8.05L5.67 7.50" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".8"/><path d="M8.05 6.62L7.50 5.67" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".8"/><path d="M10.00 6.10L10.00 5.00" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".8"/></svg></div>
     <h1>Goniometer</h1><button class="gear" id="bSet" aria-label="Settings and norms"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
@@ -270,6 +284,7 @@ const PO = {
  supineSide:{g:'<rect x="2" y="107" width="116" height="7" rx="2" fill="#9aa6b8"/>',l:[[26,99,66,99,15],[66,99,90,99,11],[90,99,110,99,9],[111,98,112,87,6],[30,101,52,103,7]],c:[14,96,9]},
  proneSide:{g:'<rect x="2" y="107" width="116" height="7" rx="2" fill="#9aa6b8"/>',l:[[26,99,66,99,15],[66,99,90,99,11],[90,99,110,99,9],[110,100,117,103,5],[30,101,52,103,7]],c:[14,96,9]},
  supine9090:{g:'<rect x="2" y="107" width="116" height="7" rx="2" fill="#9aa6b8"/>',l:[[26,99,66,99,15],[66,99,66,72,11],[66,72,92,72,9],[92,72,93,61,6],[30,101,52,103,7]],c:[14,96,9]},
+ sideLying:{g:'<rect x="2" y="108" width="116" height="7" rx="2" fill="#9aa6b8"/>',l:[[24,99,64,99,16],[64,103,110,104,9],[64,95,110,94,10],[110,94,114,86,5],[30,92,56,94,7]],c:[11,96,9]},
  supineTop:{l:[[60,28,60,70,20],[46,32,74,32,10],[46,34,42,70,7],[74,34,78,70,7],[53,72,67,72,12],[53,74,52,128,10],[67,74,68,128,10]],c:[60,16,10]},
  sitFront:{g:'<rect x="34" y="66" width="52" height="6" rx="2" fill="#9aa6b8"/><path d="M38 72V128M82 72V128" stroke="#9aa6b8" stroke-width="3"/>',l:[[60,27,60,64,20],[46,31,74,31,10],[46,33,44,58,7],[74,33,76,58,7],[52,66,52,76,12],[68,66,68,76,12],[52,76,52,118,9],[68,76,68,118,9],[47,121,56,121,6],[64,121,73,121,6]],c:[60,15,10]},
  ankle:{g:'<rect x="2" y="110" width="116" height="7" rx="2" fill="#9aa6b8"/>',l:[[6,100,76,100,14],[78,102,82,68,11],[74,104,82,104,9]]},
@@ -296,6 +311,7 @@ const FIG = {
  hflex:['supineSide',[79,94,16,5,0],[66,99,34,-8,-80]],
  hext:['proneSide',[79,94,16,5,0],[66,99,34,-6,-40]],
  habd:['supineTop',[68,92,6,16,0],[67,74,52,90,55]],
+ habdsl:['sideLying',[88,88,16,5,0],[64,95,44,-3,-38]],
  hir:['sitFront',[68,95,6,15,0],[68,76,44,88,52]],
  her:['sitFront',[68,95,6,15,0],[68,76,44,92,128]],
  slr:['supineSide',[100,94,16,5,0],[66,99,46,-5,-62]],
@@ -344,6 +360,7 @@ const T = [
  {id:'hflex',r:'Hip',mv:'Flexion',n:'Hip flexion',m:'tilt',s:1,norm:120,src:'AAOS (Greene & Heckman 1994)',pos:'Supine, legs straight.',pl:'on the front of the mid-thigh, long edge along the femur.',mo:'Bring the knee towards the chest (knee bent), no posterior pelvic tilt.'},
  {id:'hext',r:'Hip',mv:'Extension',n:'Hip extension',m:'tilt',s:1,norm:30,src:'AAOS (Greene & Heckman 1994)',pos:'Prone, legs straight.',pl:'on the back of the mid-thigh, long edge along the femur.',mo:'Lift the straight leg, pelvis flat.'},
  {id:'habd',r:'Hip',mv:'Abduction (supine)',n:'Supine hip abduction',m:'yaw',s:1,norm:45,src:'AAOS (Greene & Heckman 1994)',pos:'Supine, legs straight, pelvis level.',pl:'flat on the front of the mid-thigh, long edge along the femur.',mo:'Slide the leg out to the side.'},
+ {id:'habdsl',r:'Hip',mv:'Abduction (side-lying)',n:'Side-lying hip abduction',m:'tilt',s:1,norm:45,src:'AAOS (Greene & Heckman 1994)',pos:'Lying on the other side, bottom knee bent for balance, top leg straight in line with the trunk, pelvis stacked.',pl:'flat on the outer mid-thigh of the top leg, long edge along the femur.',mo:'Lift the straight top leg towards the ceiling, no hip hitch, rolling back or hip flexion.'},
  {id:'hir',r:'Hip',mv:'Internal rotation',n:'Hip internal rotation',m:'tilt',s:1,norm:45,src:'AAOS (Greene & Heckman 1994)',pos:'Sitting, hips and knees at 90°, thigh supported.',pl:'on the front of the shin, long edge along the tibia.',mo:'Swing the foot outwards (hip rotates in), no hip hitch.'},
  {id:'her',r:'Hip',mv:'External rotation',n:'Hip external rotation',m:'tilt',s:1,norm:45,src:'AAOS (Greene & Heckman 1994)',pos:'Sitting, hips and knees at 90°, thigh supported.',pl:'on the front of the shin, long edge along the tibia.',mo:'Swing the foot inwards (hip rotates out).'},
  {id:'slr',r:'Hip',mv:'Straight leg raise',n:'Straight leg raise',m:'tilt',s:1,norm:80,src:'Norkin & White; approx.',pos:'Supine, legs straight, other leg flat.',pl:'on the front of the shin, long edge along the tibia.',mo:'Raise the straight leg passively to first firm resistance.'},
@@ -360,7 +377,7 @@ const PRESETS = [
  ['Thoracic',['trot','tqrot']],
  ['Cervical',['cflex','cext','csf','crot']],
  ['Shoulder',['sflex','sabd','ser','sir']],
- ['Hip',['hflex','hext','hir','her','slr']],
+ ['Hip',['hflex','hext','habdsl','hir','her','slr']],
  ['Knee and ankle',['ktw','kflex','ake','adf']],
 ];
 
@@ -431,7 +448,7 @@ const NAT=window.Native||null; /* set by the Android app: vibrates even in silen
 const canVib=!!NAT||typeof navigator.vibrate==='function';
 function iosTick(){try{const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');
   l.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden';l.appendChild(i);document.body.appendChild(l);l.click();setTimeout(()=>l.remove(),50)}catch{}}
-const VER='16 Dec 2026 d',inApp=/; wv\)|FBAN|FBAV|Instagram|GSA\//.test(navigator.userAgent);
+const VER='16 Dec 2026 e',inApp=/; wv\)|FBAN|FBAV|Instagram|GSA\//.test(navigator.userAgent);
 let lastVib=null;
 function buzz(p=[60,50,60]){if(!S.hap)return;if(NAT){try{lastVib=NAT.vibrate(JSON.stringify(p))}catch(e){lastVib='error'}return}if(canVib){try{lastVib=navigator.vibrate(p)}catch(e){lastVib='error'}}}
 function tapBuzz(p){if(!S.hap)return;if(canVib)buzz(p);else iosTick()}
@@ -611,7 +628,7 @@ $('rMove').onchange=()=>{const v=$('rMove').value;if(!v)return;const area=guide?
     const f=setQ.find(id=>!(res(id,'L')&&res(id,'R')||res(id,'')))||setQ[0];setTest(f,TM[f].s&&res(f,S.first)?other(S.first):S.first);return}
   if(!setQ||!setQ.includes(v))setQ=null;skipped.delete(v+'L');skipped.delete(v+'R');skipped.delete(v);setTest(v,guide?S.first:side||S.first)};
 $('rClose').onclick=()=>{wake(false);openSummary()};
-$('rPlace').onclick=()=>{const t=TM[tid];info('<svg class="big" viewBox="0 0 120 140" aria-hidden="true">'+figSVG(tid,side)+'</svg><h2 style="margin-top:4px">'+esc(t.n)+(t.s?' · '+sideName(side):'')+'</h2><p><b>Position:</b> '+esc(t.pos)+'</p><p><b>Phone:</b> '+esc(t.pl)+'</p><p><b>Movement:</b> '+esc(t.mo)+'</p><p class="sm" style="color:#5b6678">Blue = the phone. Dashed arrow = the movement. Method: '+({tilt:'angle change relative to gravity from Zero',yaw:'rotation about the vertical from Zero (gyroscope)',abs:'angle of the phone\'s long edge from vertical'})[t.m]+'. Norm '+norm(t.id)+'° ('+esc(t.src)+').</p>')};
+$('rPlace').onclick=()=>{const t=TM[tid];info('<svg class="big" viewBox="0 0 120 140" aria-hidden="true">'+figSVG(tid,side)+'</svg><h2 style="margin-top:4px">'+esc(t.n)+(t.s?' · '+sideName(side):'')+'</h2><p><b>Position:</b> '+esc(t.pos)+'</p><p><b>Phone:</b> '+esc(t.pl)+'</p><p><b>Movement:</b> '+esc(t.mo)+'</p><p class="sm" style="color:#5b6678">Teal = the phone. Dashed arrow = the movement. Method: '+({tilt:'angle change relative to gravity from Zero',yaw:'rotation about the vertical from Zero (gyroscope)',abs:'angle of the phone\'s long edge from vertical'})[t.m]+'. Norm '+norm(t.id)+'° ('+esc(t.src)+').</p>')};
 
 /* ---------- Sessions ---------- */
 function newSession(){cur={id:'s'+Date.now(),created:Date.now(),updated:Date.now(),patient:$('patient').value.trim(),results:[]};sessions.unshift(cur);saveAll()}
@@ -694,6 +711,24 @@ $('sHapTest').onclick=()=>{if(!S.hap){$('sHapNote').textContent='Haptic buzz is 
   if(NAT){$('sHapNote').textContent='You should feel two buzzes, even with the phone on silent. If not, check Settings → Sounds and vibration → Vibration intensity (Alarm), and that Do Not Disturb allows alarms. [app · version '+VER+']';return}
   if(canVib&&inApp){$('sHapNote').textContent='This page is open inside another app\'s browser, which usually blocks vibration. Tap the ⋮ menu and choose "Open in Chrome", then try again.'+diag;return}
   $('sHapNote').textContent=(canVib?'You should feel two buzzes. If not, check the phone\'s vibration settings (Settings → Sounds and vibration → Vibration and haptics: touch feedback on), and that the phone is not in battery saver or Do Not Disturb.':'iPhone: you should feel one light tick (iOS 18 or later, with System Haptics on in Settings → Sounds & Haptics). Safari only lets web pages tick on a tap, so Zero and Record tick, but reaching green cannot buzz on iPhone; you get the chime, voice and green screen flash instead.')+(canVib?diag:'')};
+
+/* ---------- Launch: needle winds round the dial (red, amber, green at the last notch), snaps back, page opens ---------- */
+(function splash(){
+  const el=$('splash');if(!el)return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.remove();return}
+  const nd=$('spNd'),bar=$('spBar'),tks=[...el.querySelectorAll('.tk')],END=270,t0=performance.now();
+  const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+  function set(a){nd.setAttribute('transform','rotate('+a.toFixed(1)+' 10 10)');bar.setAttribute('stroke-dasharray',a.toFixed(1)+' 400');
+    bar.style.stroke=a>=END-1?'var(--grn)':a>=150?'var(--amb)':'var(--red)';tks.forEach(t=>t.classList.toggle('on',a>=+t.dataset.a-1))}
+  function frame(now){const t=now-t0;let a;
+    if(t<150)a=0;                               // pause
+    else if(t<1250)a=END*ease((t-150)/1100);    // wind up 1.1 s
+    else if(t<1500)a=END;                       // hold on green
+    else if(t<1750)a=END*(1-Math.pow((t-1500)/250,2)) ; // snap back
+    else{set(0);el.classList.add('out');setTimeout(()=>el.remove(),300);return}
+    set(Math.max(0,a));requestAnimationFrame(frame)}
+  set(0);requestAnimationFrame(frame);
+})();
 
 /* ---------- Home ---------- */
 function sameSession(){const p=$('patient').value.trim();return cur&&(!cur.results.length||(cur.patient||'')===p)}
