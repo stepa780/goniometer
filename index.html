@@ -116,6 +116,13 @@ label.f{display:block;margin:10px 0}label.f span{display:block;font-size:14px;co
 .brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}.brand h1{flex:1;margin:0;font-size:24px;font-weight:800}
 .logo{width:36px;height:36px;border-radius:10px;background:var(--acc);display:grid;place-items:center}
 .gear{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.ptrow{display:flex;gap:8px;align-items:stretch}.ptrow .pt{flex:1;min-width:0}
+.sqb{flex:none;width:76px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--acc);font:700 13px Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.sqlist{display:flex;flex-direction:column;max-height:55dvh;overflow:auto;margin:10px -4px 0}
+.sqlist button{text-align:left;padding:12px 8px;border:0;border-bottom:1px solid #eef2f6;background:none;font-size:16px;color:var(--ink);cursor:pointer}
+.sqlist button.cur{color:var(--acc);font-weight:700}
+.sqrow{display:flex;gap:6px;align-items:center;margin:6px 0}.sqrow input{flex:1;min-width:0}
+.sqrow .x{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--red);font-size:20px;cursor:pointer}
 .pt{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
 .pt span{display:block;font-size:12px;font-weight:600;color:var(--mut)}
 .pt input{border:0;padding:2px 0;min-height:0;font-size:17px;font-weight:600;background:transparent;outline:none}
@@ -161,7 +168,9 @@ dialog svg.big{display:block;width:100%;max-width:220px;height:auto;margin:0 aut
 <section class="scr on" id="home">
   <div class="brand"><div class="logo"><svg width="24" height="24" viewBox="2 2 16 16" aria-hidden="true"><path d="M14.95 5.05A7 7 0 1 0 17 10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M10 8.7L17.6 10L10 11.3Z" fill="#fff" stroke="#fff" stroke-width=".5" stroke-linejoin="round"/><circle cx="10" cy="10" r="1.8" fill="#fff"/><path d="M6.62 11.95L5.67 12.50" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".8"/><path d="M6.10 10.00L5.00 10.00" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".8"/><path d="M6.62 8.05L5.67 7.50" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".8"/><path d="M8.05 6.62L7.50 5.67" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".8"/><path d="M10.00 6.10L10.00 5.00" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".8"/></svg></div>
     <h1>Goniometer</h1><button class="gear" id="bSet" aria-label="Settings and norms"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
-  <label class="pt"><span>Patient (optional)</span><input type="text" id="patient" autocomplete="off" placeholder="Name or ID"></label>
+  <div class="ptrow"><label class="pt"><span>Player / patient (optional)</span><input type="text" id="patient" autocomplete="off" placeholder="Name or ID" list="squadDL"></label>
+    <button class="sqb" id="bSquad" type="button" aria-label="Pick from squad"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="9" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 14.2c2.6-.3 4.3 1.3 4.8 4.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Squad</button></div>
+  <datalist id="squadDL"></datalist>
   <div class="hero">
     <div class="k" id="heroK">Start measuring</div>
     <div class="ht" id="heroT">Pick a body area below</div>
@@ -260,6 +269,12 @@ dialog svg.big{display:block;width:100%;max-width:220px;height:auto;margin:0 aut
     <p class="sm mut" id="sHapNote"></p>
     <label class="f"><span>Sounds</span><select id="sSnd"><option value="1">On</option><option value="0">Off</option></select></label>
     <label class="f"><span>Spoken cues (test and side)</span><select id="sVoice"><option value="1">On</option><option value="0">Off</option></select></label>
+  </div>
+  <h2>Squad</h2>
+  <p class="sm mut">Players offered on the home screen. Tap a name to edit it; × deletes. Saved on this phone.</p>
+  <div class="card"><div id="sqEdit"></div>
+    <div class="sqrow"><input type="text" id="sqNew" placeholder="Add a player" autocomplete="off" enterkeyhint="done"><button class="btn" id="sqAdd" type="button" style="flex:none">Add</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="sqSort" type="button">Sort A–Z</button><button class="btn" id="sqReset" type="button">Restore Surrey list</button></div>
   </div>
   <h2>Reference norms (°)</h2>
   <p class="sm mut">Edit any value; blank restores the default.</p>
@@ -385,7 +400,9 @@ const PRESETS = [
 
 /* ---------- Storage (saves as you go) ---------- */
 const LS = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const DEF = {green:100,amber:75,first:'L',trials:1,comb:'best',mode:'hold',auto:0,hap:1,snd:1,voice:1,norms:{}};
+/* Surrey CCC men's squad (club list, Sept 2026). Edit in Settings → Squad. */
+const SURREY = ['Rory Burns','Jason Roy','Dom Sibley','Adam Thomas','Nikhil Gorantla','Kurtis Patterson','Tommy Ealham','Will Jacks','Jordan Clark','Ralphie Albert','Ryan Patel','Dan Lawrence','Tom Lawes','Chris Jordan','Ollie Sykes','Sam Curran','Tom Curran','Ben Foakes','Jamie Smith','Ollie Pope','Daniel Worrall','Henry Crocombe','Matthew Fisher','Alex French','Reece Topley','Nathan Barnwell','Gus Atkinson','Yousef Majid','Nathan Sowter','Jamie Overton','James Anderson'];
+const DEF = {green:100,amber:75,first:'L',trials:1,comb:'best',mode:'hold',auto:0,hap:1,snd:1,voice:1,norms:{},squad:SURREY.slice()};
 let S = Object.assign({},DEF,LS.get('gonio.settings',{}));
 let sessions = LS.get('gonio.sessions',[]);
 let cur = sessions.find(x=>x.id===LS.get('gonio.current',null)) || null;
@@ -450,7 +467,7 @@ const NAT=window.Native||null; /* set by the Android app: vibrates even in silen
 const canVib=!!NAT||typeof navigator.vibrate==='function';
 function iosTick(){try{const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');
   l.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden';l.appendChild(i);document.body.appendChild(l);l.click();setTimeout(()=>l.remove(),50)}catch{}}
-const VER='16 Dec 2026 f',inApp=/; wv\)|FBAN|FBAV|Instagram|GSA\//.test(navigator.userAgent);
+const VER='16 Dec 2026 g',inApp=/; wv\)|FBAN|FBAV|Instagram|GSA\//.test(navigator.userAgent);
 let lastVib=null;
 function buzz(p=[60,50,60]){if(!S.hap)return;if(NAT){try{lastVib=NAT.vibrate(JSON.stringify(p))}catch(e){lastVib='error'}return}if(canVib){try{lastVib=navigator.vibrate(p)}catch(e){lastVib='error'}}}
 function tapBuzz(p){if(!S.hap)return;if(canVib)buzz(p);else iosTick()}
@@ -699,7 +716,33 @@ $('hList').onclick=e=>{const o=e.target.closest('[data-o]'),d=e.target.closest('
   if(d&&confirm('Delete this session?')){sessions=sessions.filter(s=>s.id!==d.dataset.d);if(cur&&cur.id===d.dataset.d)cur=null;saveAll();renderHist()}};
 
 /* ---------- Settings ---------- */
-function renderSet(){
+/* ---------- Squad ---------- */
+const sur=n=>{const p=n.trim().split(/\s+/);return (p.length>1?p.slice(1).join(' ')+' ':'')+p[0]};
+function squadSorted(){return S.squad.slice().sort((a,b)=>sur(a).localeCompare(sur(b)))}
+function renderSquadDL(){$('squadDL').innerHTML=S.squad.map(n=>'<option value="'+esc(n)+'">').join('')}
+function renderSquadEdit(){
+  $('sqEdit').innerHTML=S.squad.length?S.squad.map((n,i)=>'<div class="sqrow"><input type="text" value="'+esc(n)+'" data-i="'+i+'" aria-label="Player name"><button class="x" data-del="'+i+'" type="button" aria-label="Delete '+esc(n)+'">×</button></div>').join(''):'<p class="sm mut">No players. Add one below or restore the Surrey list.</p>';
+}
+$('sqEdit').addEventListener('change',e=>{const i=e.target.dataset.i;if(i==null)return;const v=e.target.value.trim();
+  if(v)S.squad[i]=v;else S.squad.splice(i,1);saveS();renderSquadEdit();renderSquadDL()});
+$('sqEdit').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;const i=+d.dataset.del;
+  if(confirm('Delete '+S.squad[i]+' from the squad?')){S.squad.splice(i,1);saveS();renderSquadEdit();renderSquadDL()}});
+function addPlayer(){const v=$('sqNew').value.trim();if(!v)return;if(!S.squad.some(n=>n.toLowerCase()===v.toLowerCase()))S.squad.push(v);
+  $('sqNew').value='';saveS();renderSquadEdit();renderSquadDL()}
+$('sqAdd').onclick=addPlayer;$('sqNew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addPlayer()}});
+$('sqSort').onclick=()=>{S.squad=squadSorted();saveS();renderSquadEdit()};
+$('sqReset').onclick=()=>{if(confirm('Replace the squad with the Surrey list? Players you added will be removed.')){S.squad=SURREY.slice();saveS();renderSquadEdit();renderSquadDL()}};
+$('bSquad').onclick=()=>{const cur0=$('patient').value.trim();
+  if(!S.squad.length){info('<h2>No squad yet</h2><p>Add players in Settings → Squad.</p>');return}
+  info('<h2>Pick a player</h2><input type="search" id="sqFind" placeholder="Search" autocomplete="off" style="width:100%"><div class="sqlist" id="sqPick">'+
+    squadSorted().map(n=>'<button type="button" data-n="'+esc(n)+'"'+(n===cur0?' class="cur"':'')+'>'+esc(n)+'</button>').join('')+'</div>');
+  $('sqFind').oninput=()=>{const q=$('sqFind').value.toLowerCase();$('sqPick').querySelectorAll('button').forEach(b=>b.style.display=b.dataset.n.toLowerCase().includes(q)?'':'none')};
+  $('sqPick').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;$('patient').value=b.dataset.n;$('dlg').close();
+    $('patient').dispatchEvent(new Event('change'))};
+};
+renderSquadDL();
+
+function renderSet(){renderSquadEdit();
   $('sG').value=S.green;$('sA').value=S.amber;$('sSide').value=S.first;$('sTr').value=S.trials;$('sComb').value=S.comb;$('sMode').value=S.mode;
   $('sAuto').value=S.auto;$('sHap').value=S.hap;$('sSnd').value=S.snd;$('sVoice').value=S.voice;
   $('normList').innerHTML=T.map(t=>'<label class="f"><span>'+t.n+' · default '+t.norm+'° · '+esc(t.src)+'</span><input type="number" inputmode="numeric" data-n="'+t.id+'" value="'+(S.norms[t.id]??'')+'" placeholder="'+t.norm+'"></label>').join('');
