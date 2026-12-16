@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buzz test</title><style>body{font:18px/1.4 system-ui,sans-serif;margin:0;padding:24px;background:#f5f7fa;color:#0b1b33}
+button{display:block;width:100%;min-height:90px;margin:14px 0;border:0;border-radius:16px;background:#0f766e;color:#fff;font-size:22px;font-weight:700}
+#out{background:#fff;border:1px solid #e3e8ef;border-radius:12px;padding:14px;font-size:15px;white-space:pre-wrap}</style></head><body>
+<h1>Buzz test</h1><p>Tap each button. Tell me which ones you feel, and send a screenshot of the box below.</p>
+<button id="a">1. Long buzz (1 second)</button>
+<button id="b">2. Short double buzz</button>
+<button id="c">3. Buzz in 2 seconds (no tap)</button>
+<div id="out"></div>
+<script>
+const o=document.getElementById('out'),log=t=>o.textContent+=t+'\n';
+log('vibrate: '+(typeof navigator.vibrate));
+log('in-app browser: '+/; wv\)|FBAN|FBAV|Instagram|GSA\//.test(navigator.userAgent));
+log('browser: '+navigator.userAgent.replace(/^Mozilla\/5\.0 /,''));
+const v=(n,p)=>{let r;try{r=navigator.vibrate(p)}catch(e){r='error '+e.message}log(n+' → phone said '+r)};
+a.onclick=()=>v('1',1000);b.onclick=()=>v('2',[220,90,220]);
+c.onclick=()=>{log('3 → waiting 2 s');setTimeout(()=>v('3',[400,100,400]),2000)};
+</script></body></html>
