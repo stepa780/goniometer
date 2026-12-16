@@ -1,0 +1,1 @@
+-keepclassmembers class io.github.stepa780.goniometer.Bridge { @android.webkit.JavascriptInterface <methods>; }

@@ -380,6 +380,9 @@ const $ = id=>document.getElementById(id);
 const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const show = id=>{document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));window.scrollTo(0,0);if(id==='home')renderHome()};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+/* Android back button: close a dialog, leave measuring via the summary, otherwise go home; false = let the app close */
+window.appBack=()=>{if($('dlg').open){$('dlg').close();return true}const on=document.querySelector('.scr.on').id;
+  if(on==='home')return false;if(on==='run'){$('rClose').click();return true}show('home');return true};
 const fmtDate = ts=>new Date(ts).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
 function info(html){$('dlgBody').innerHTML=html;$('dlg').showModal()}
 $('dlgOk').onclick=()=>$('dlg').close();
@@ -406,7 +409,7 @@ function warn(msg){$('rWarn').style.display=msg?'block':'none';$('rWarn').textCo
 async function enableSensors(){
   if(sensOn)return true;
   try{
-    if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+    if(!window.Native&&typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
       const r=await DeviceOrientationEvent.requestPermission(); if(r!=='granted'){info('<h2>Motion access is off</h2><p>Allow motion sensors for this site, then try again.</p><p class="sm mut">iPhone: close and reopen the page and tap Allow when asked. If it never asks, Settings → Apps → Safari → Advanced → Website Data, remove this site, and reload. Android Chrome: lock icon in the address bar → Permissions → Motion sensors.</p>');return false}
       try{if(DeviceMotionEvent.requestPermission)await DeviceMotionEvent.requestPermission()}catch{}
     }
@@ -426,16 +429,17 @@ function chime(){beep(660,.12);beep(990,.18,.12)}
 /* Android: navigator.vibrate works any time after the first tap on the page.
    iPhone: Safari has no vibrate; iOS 18+ gives a haptic tick when a switch checkbox is toggled,
    but only inside a real tap, so sensor-triggered buzzes (reaching green) cannot vibrate there. */
-const canVib=typeof navigator.vibrate==='function';
+const NAT=window.Native||null; /* set by the Android app: vibrates even in silent mode */
+const canVib=!!NAT||typeof navigator.vibrate==='function';
 function iosTick(){try{const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');
   l.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden';l.appendChild(i);document.body.appendChild(l);l.click();setTimeout(()=>l.remove(),50)}catch{}}
-const VER='16 Dec 2026 b',inApp=/; wv\)|FBAN|FBAV|Instagram|GSA\//.test(navigator.userAgent);
+const VER='16 Dec 2026 c',inApp=/; wv\)|FBAN|FBAV|Instagram|GSA\//.test(navigator.userAgent);
 let lastVib=null;
-function buzz(p=[60,50,60]){if(!S.hap)return;if(canVib){try{lastVib=navigator.vibrate(p)}catch(e){lastVib='error'}}}
+function buzz(p=[60,50,60]){if(!S.hap)return;if(NAT){try{lastVib=NAT.vibrate(JSON.stringify(p))}catch(e){lastVib='error'}return}if(canVib){try{lastVib=navigator.vibrate(p)}catch(e){lastVib='error'}}}
 function tapBuzz(p){if(!S.hap)return;if(canVib)buzz(p);else iosTick()}
-function say(txt){if(!S.voice||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.rate=1.05;speechSynthesis.speak(u)}catch{}}
+function say(txt){if(!S.voice)return;if(NAT){try{NAT.speak(txt)}catch{}return}if(!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.rate=1.05;speechSynthesis.speak(u)}catch{}}
 let wl=null;
-async function wake(on){try{if(on&&'wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}else if(!on&&wl){await wl.release();wl=null}}catch{}}
+async function wake(on){if(NAT){try{NAT.keepAwake(!!on)}catch{}return}try{if(on&&'wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}else if(!on&&wl){await wl.release();wl=null}}catch{}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('run').classList.contains('on'))wake(true)});
 
 /* ---------- Measuring state ---------- */
@@ -662,9 +666,10 @@ function text(s){const out=[(s.patient?s.patient+' – ':'')+new Date(s.created)
   rowsOf(s).forEach(x=>{const f=r=>r?Math.round(r.value)+'° ('+Math.round(r.value/(r.norm??norm(r.tid))*100)+'%)':'-';const a=asym(x.L,x.R);
     out.push(x.t.s?[x.t.n,f(x.L),f(x.R),norm(x.id)+'°',a==null?'-':a+'%'].join('\t'):[x.t.n,f(x.N),'',norm(x.id)+'°','-'].join('\t'))});return out.join('\n')}
 $('sCopy').onclick=async()=>{try{await navigator.clipboard.writeText(text(cur));$('sCopy').textContent='Copied'}catch{info('<pre style="white-space:pre-wrap">'+esc(text(cur))+'</pre>')}setTimeout(()=>$('sCopy').textContent='Copy table',1500)};
-$('sCsv').onclick=()=>{const b=new Blob([csv(cur)],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);
+$('sCsv').onclick=()=>{const fn='rom-'+(cur.patient||'session').replace(/[^\w-]+/g,'_')+'-'+new Date(cur.created).toISOString().slice(0,10)+'.csv';
+  if(NAT){NAT.saveFile(fn,csv(cur));return}const b=new Blob([csv(cur)],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);
   a.download='rom-'+(cur.patient||'session').replace(/[^\w-]+/g,'_')+'-'+new Date(cur.created).toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove()};
-$('sPrint').onclick=()=>window.print();
+$('sPrint').onclick=()=>{if(NAT){NAT.print();return}window.print()};
 $('sMore').onclick=()=>run(null);
 $('sDone').onclick=()=>{cur=null;saveAll();$('patient').value='';show('home')};
 
@@ -688,6 +693,7 @@ $('normList').onchange=e=>{const i=e.target.closest('[data-n]');if(!i)return;con
 $('bSet').onclick=()=>{renderSet();show('set')};
 $('sHapTest').onclick=()=>{if(!S.hap){$('sHapNote').textContent='Haptic buzz is off. Turn it on above.';return}tapBuzz([220,90,220]);
   const ua=navigator.userActivation,diag=' [Check: vibrate '+(canVib?'available, phone said '+lastVib:'not available')+' · tapped '+(ua?ua.hasBeenActive:'?')+' · '+(inApp?'in-app browser':'browser')+' · version '+VER+']';
+  if(NAT){$('sHapNote').textContent='You should feel two buzzes, even with the phone on silent. If not, check Settings → Sounds and vibration → Vibration intensity (Alarm), and that Do Not Disturb allows alarms. [app · version '+VER+']';return}
   if(canVib&&inApp){$('sHapNote').textContent='This page is open inside another app\'s browser, which usually blocks vibration. Tap the ⋮ menu and choose "Open in Chrome", then try again.'+diag;return}
   $('sHapNote').textContent=(canVib?'You should feel two buzzes. If not, check the phone\'s vibration settings (Settings → Sounds and vibration → Vibration and haptics: touch feedback on), and that the phone is not in battery saver or Do Not Disturb.':'iPhone: you should feel one light tick (iOS 18 or later, with System Haptics on in Settings → Sounds & Haptics). Safari only lets web pages tick on a tap, so Zero and Record tick, but reaching green cannot buzz on iPhone; you get the chime, voice and green screen flash instead.')+(canVib?diag:'')};
 
@@ -699,13 +705,15 @@ function renderHome(){
   $('heroK').textContent=live?'Session in progress · '+cur.results.length+' measure'+(cur.results.length>1?'s':'')+' saved':'Start measuring';
   $('heroT').textContent=live?'Continue with a body area below':'Pick a body area below';
   $('bResume').style.display=live?'':'none';
-  $('tiles').innerHTML=REG.map(r=>{const ts=T.filter(t=>t.r===r),d=live?ts.filter(t=>res(t.id,'L')||res(t.id,'R')||res(t.id,'')).length:0;
+  /* only rebuild when changed: the patient field's change event fires as a tile is tapped */
+  const th=REG.map(r=>{const ts=T.filter(t=>t.r===r),d=live?ts.filter(t=>res(t.id,'L')||res(t.id,'R')||res(t.id,'')).length:0;
     return'<button class="tile" data-area="'+r+'"><b>'+r+'</b><span'+(d?' class="dn"':'')+'>'+(d?d+' of '+ts.length+' done':ts.length+' movements')+'</span></button>'}).join('');
+  if($('tiles').dataset.h!==th){$('tiles').innerHTML=th;$('tiles').dataset.h=th}
   const rec=sessions.filter(x=>x!==cur||!live).slice(0,3);
   $('recentH').style.display=$('recent').style.display=rec.length?'':'none';
   $('recent').innerHTML=rec.map(x=>'<button data-o="'+x.id+'"><b>'+esc(x.patient||'Unnamed')+'</b><span>'+new Date(x.created).toLocaleDateString([], {day:'numeric',month:'short'})+' · '+x.results.length+' measures</span></button>').join('')+(sessions.length>3?'<button id="bHist"><b>All saved sessions</b><span>'+sessions.length+' ›</span></button>':'');
   $('verNote').textContent='Version '+VER;
-  $('sensNote').textContent=(location.protocol!=='https:'&&!/^(localhost|127\.)/.test(location.hostname))?'Open this page over https so the phone shares its motion sensors.':'';
+  $('sensNote').textContent=NAT?'':(location.protocol!=='https:'&&!/^(localhost|127\.)/.test(location.hostname))?'Open this page over https so the phone shares its motion sensors.':'';
 }
 function startFresh(){if(!sameSession())cur=null;ensureSession();if(!cur.results.length)cur.patient=$('patient').value.trim();saveAll()}
 $('tiles').onclick=e=>{const b=e.target.closest('[data-area]');if(!b)return;startFresh();run(null,null,b.dataset.area)};
