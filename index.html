@@ -158,6 +158,7 @@ dialog svg.big{display:block;width:100%;max-width:220px;height:auto;margin:0 aut
   <div class="sect" id="recentH">Recent</div>
   <div class="list" id="recent"></div>
   <p class="sm mut" id="sensNote" style="margin-top:16px"></p>
+  <p class="sm mut" id="verNote" style="margin-top:4px"></p>
   <p class="sm mut" style="margin-top:14px">Readings come from the phone's orientation sensors. Phone sensors are typically accurate to about ±1–3°; skin movement and placement matter more. Use the same landmarks every time. A screening tool, not a replacement for clinical judgement.</p>
 </section>
 
@@ -428,7 +429,9 @@ function chime(){beep(660,.12);beep(990,.18,.12)}
 const canVib=typeof navigator.vibrate==='function';
 function iosTick(){try{const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');
   l.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden';l.appendChild(i);document.body.appendChild(l);l.click();setTimeout(()=>l.remove(),50)}catch{}}
-function buzz(p=[60,50,60]){if(!S.hap)return;if(canVib){try{navigator.vibrate(p)}catch{}}}
+const VER='16 Dec 2026 b',inApp=/; wv\)|FBAN|FBAV|Instagram|GSA\//.test(navigator.userAgent);
+let lastVib=null;
+function buzz(p=[60,50,60]){if(!S.hap)return;if(canVib){try{lastVib=navigator.vibrate(p)}catch(e){lastVib='error'}}}
 function tapBuzz(p){if(!S.hap)return;if(canVib)buzz(p);else iosTick()}
 function say(txt){if(!S.voice||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.rate=1.05;speechSynthesis.speak(u)}catch{}}
 let wl=null;
@@ -585,7 +588,7 @@ function nextOf(){
 }
 /* tick on release: pointerup is a real user gesture on both Android and iPhone (pointerdown is not) */
 let tapPend=false;['bZero','bRec'].forEach(id=>$(id).addEventListener('pointerdown',()=>{tapPend=true},true));
-document.addEventListener('pointerup',()=>{if(tapPend){tapPend=false;tapBuzz([35])}});
+document.addEventListener('pointerup',()=>{if(tapPend){tapPend=false;tapBuzz([60])}});
 $('bZero').addEventListener('pointerdown',e=>{e.preventDefault();unlockAudio();if(st==='idle'||st==='measuring')doZero()});
 let endArm=0;
 function disarmEnd(){clearTimeout(endArm);endArm=0;$('bRec').classList.remove('arm')}
@@ -684,7 +687,9 @@ function renderSet(){
 $('normList').onchange=e=>{const i=e.target.closest('[data-n]');if(!i)return;const v=parseFloat(i.value);if(v>0)S.norms[i.dataset.n]=v;else delete S.norms[i.dataset.n];saveS()};
 $('bSet').onclick=()=>{renderSet();show('set')};
 $('sHapTest').onclick=()=>{if(!S.hap){$('sHapNote').textContent='Haptic buzz is off. Turn it on above.';return}tapBuzz([220,90,220]);
-  $('sHapNote').textContent=canVib?'You should feel two buzzes. If not, check the phone\'s vibration settings (Settings → Sounds and vibration → Vibration and haptics: touch feedback on), and that the phone is not in battery saver or Do Not Disturb.':'iPhone: you should feel one light tick (iOS 18 or later, with System Haptics on in Settings → Sounds & Haptics). Safari only lets web pages tick on a tap, so Zero and Record tick, but reaching green cannot buzz on iPhone; you get the chime, voice and green screen flash instead.'};
+  const ua=navigator.userActivation,diag=' [Check: vibrate '+(canVib?'available, phone said '+lastVib:'not available')+' · tapped '+(ua?ua.hasBeenActive:'?')+' · '+(inApp?'in-app browser':'browser')+' · version '+VER+']';
+  if(canVib&&inApp){$('sHapNote').textContent='This page is open inside another app\'s browser, which usually blocks vibration. Tap the ⋮ menu and choose "Open in Chrome", then try again.'+diag;return}
+  $('sHapNote').textContent=(canVib?'You should feel two buzzes. If not, check the phone\'s vibration settings (Settings → Sounds and vibration → Vibration and haptics: touch feedback on), and that the phone is not in battery saver or Do Not Disturb.':'iPhone: you should feel one light tick (iOS 18 or later, with System Haptics on in Settings → Sounds & Haptics). Safari only lets web pages tick on a tap, so Zero and Record tick, but reaching green cannot buzz on iPhone; you get the chime, voice and green screen flash instead.')+(canVib?diag:'')};
 
 /* ---------- Home ---------- */
 function sameSession(){const p=$('patient').value.trim();return cur&&(!cur.results.length||(cur.patient||'')===p)}
@@ -699,6 +704,7 @@ function renderHome(){
   const rec=sessions.filter(x=>x!==cur||!live).slice(0,3);
   $('recentH').style.display=$('recent').style.display=rec.length?'':'none';
   $('recent').innerHTML=rec.map(x=>'<button data-o="'+x.id+'"><b>'+esc(x.patient||'Unnamed')+'</b><span>'+new Date(x.created).toLocaleDateString([], {day:'numeric',month:'short'})+' · '+x.results.length+' measures</span></button>').join('')+(sessions.length>3?'<button id="bHist"><b>All saved sessions</b><span>'+sessions.length+' ›</span></button>':'');
+  $('verNote').textContent='Version '+VER;
   $('sensNote').textContent=(location.protocol!=='https:'&&!/^(localhost|127\.)/.test(location.hostname))?'Open this page over https so the phone shares its motion sensors.':'';
 }
 function startFresh(){if(!sameSession())cur=null;ensureSession();if(!cur.results.length)cur.patient=$('patient').value.trim();saveAll()}
