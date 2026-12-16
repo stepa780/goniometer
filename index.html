@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Goniometer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Phone inclinometer for joint range of motion: zero, move to end range, record. Red / amber / green against literature norms, left/right quick switch, phone placement pictures and a saved summary table.">
+<meta name="theme-color" content="#f3f5f8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Goniometer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+/* VOICE: clinical, calm, readable at arm's length.
+   IDEA: a clinic measuring sheet with a vertical gauge: bar fills towards the norm, the other side marked on it.
+   PICTURE: the gauge on the measuring screen, plus a drawing of where the phone goes for each test.
+   COLOUR and TYPE: white and pale slate, navy ink, blue for left, violet for right, red/amber/green only for results.
+   LAYOUT: one phone column; joint and movement menus on top, side buttons, placement card, gauge, Zero + Record. */
+:root{--bg:#f3f5f8;--card:#fff;--ink:#0f1b2d;--mut:#5b6678;--line:#dde2ea;--acc:#0f1b2d;--onacc:#fff;
+  --red:#dc2626;--amb:#d97706;--grn:#16a34a;--left:#2563eb;--right:#9333ea;--phone:#0ea5e9}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1420;--card:#172131;--ink:#eef2f8;--mut:#9aa6b8;--line:#2a3547;--acc:#eef2f8;--onacc:#0e1420}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.scr{display:none;min-height:100%;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);max-width:720px;margin:0 auto}
+.scr.on{display:block}
+h1{font-size:32px;line-height:1.1;margin:8px 0 4px}h2{font-size:20px;margin:24px 0 8px}
+p{margin:6px 0}.mut{color:var(--mut)}.sm{font-size:14px}
+button,select,input{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+.btn.pri{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.btn.wide{width:100%}
+.btn:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>.btn{flex:1 1 140px}
+.card{background:var(--card);border-radius:16px;padding:14px 16px;margin:10px 0}
+input[type=text],input[type=number],select{min-height:44px;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);width:100%}
+label.f{display:block;margin:10px 0}label.f span{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:8px}.top h1{flex:1;font-size:24px;margin:0}
+.ico{min-width:44px;min-height:44px;border:0;background:none;font-size:22px;cursor:pointer;border-radius:10px;display:grid;place-items:center}
+/* picker */
+.grp h2{margin:20px 0 6px}
+.t{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--card)}
+.t input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:#2563eb}
+.t svg{width:44px;height:52px;flex:none}
+.t b{display:block}.t .sm{color:var(--mut)}.t.sel{border-color:#2563eb;box-shadow:inset 0 0 0 1px #2563eb}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.chip{min-height:38px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;font-weight:600}
+.bar{position:sticky;bottom:0;padding:12px 0 calc(env(safe-area-inset-bottom) + 4px);background:linear-gradient(transparent,var(--bg) 30%)}
+/* measuring screen: always light, for contrast in a bright clinic */
+#run{--bg:#f3f5f8;--card:#fff;--ink:#0f1b2d;--mut:#5b6678;--line:#dde2ea;background:var(--bg);color:var(--ink);max-width:560px;height:100dvh;min-height:0;overflow:hidden;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px)}
+#run.on{display:flex}
+.rtop{display:flex;gap:8px;align-items:center}
+.rtop select{flex:1;font-weight:700;min-height:46px;background:#fff;border-color:var(--line);color:var(--ink)}
+.rtop select:disabled{opacity:.45}
+.rtop select.hl{border:2px solid #2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.28);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px rgba(37,99,235,.06)}}
+.hint{display:none;font-size:17px;font-weight:700;color:#2563eb;padding:2px 4px}
+#run.choose .hint{display:block}
+#run.choose>:not(.rtop):not(.hint):not(.flash){opacity:.2;filter:grayscale(1);pointer-events:none}
+.sb.skip{flex:0 0 78px;font-size:16px;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.rtop select.hl{animation:none}}
+.rtop .ico{background:#fff;border:1px solid var(--line);color:var(--ink);font-size:18px;flex:none}
+.sides{display:flex;gap:8px}
+.sb{flex:1;min-height:56px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--mut);font-size:20px;font-weight:800;cursor:pointer;line-height:1.1;letter-spacing:.02em}
+.sb small{display:block;font-size:13px;font-weight:600;letter-spacing:0;margin-top:2px}
+.sb.L.on{background:var(--left);border-color:var(--left);color:#fff}.sb.R.on{background:var(--right);border-color:var(--right);color:#fff}
+.sb.mid{background:#e8ecf2;color:var(--ink);cursor:default}
+.place{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 12px 8px 8px;cursor:pointer;color:var(--ink)}
+.place svg{width:104px;height:122px;flex:none;background:#f3f6fa;border-radius:12px}
+.place .tx{font-size:14px;line-height:1.35;color:#3a4558}.place .tx b{color:var(--ink)}
+.place .pg{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}
+.place .more{display:block;font-size:12px;color:#2563eb;font-weight:600;margin-top:4px}
+.meter{flex:1;display:flex;gap:16px;min-height:150px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
+.gauge{position:relative;width:54px;flex:none;border-radius:14px;overflow:hidden;background:#eef1f5}
+.gauge .z{position:absolute;left:0;right:0;border-radius:0;padding:0;min-width:0}
+.gauge .fill{position:absolute;left:0;right:0;bottom:0;height:0;transition:height .08s linear}
+.gauge .nl{position:absolute;left:0;right:0;height:3px;background:var(--ink)}
+.gauge .om{position:absolute;left:-2px;right:-2px;height:0;border-top:3px dashed;display:none}
+.read{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.read .lab{font-size:13px;font-weight:700;color:var(--mut)}
+.read .big{font-size:clamp(64px,22vw,112px);font-weight:800;line-height:.95;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.read .pc{font-size:16px;color:#3a4558;font-weight:600}
+.read .oth{border-top:1px solid var(--line);padding-top:8px;margin-top:4px;display:flex;gap:16px;flex-wrap:wrap}
+.read .oth div{font-size:13px;font-weight:600;color:var(--mut)}.read .oth b{display:block;font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums}
+.read .stat{font-size:14px;color:var(--mut);min-height:20px}
+.btns{display:flex;gap:10px}
+.bz,.br{min-height:clamp(76px,12vh,104px);border-radius:18px;font-size:22px;font-weight:800;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.bz{flex:1;background:#fff;border:2px solid var(--ink);color:var(--ink)}
+.br{flex:2;background:var(--ink);border:2px solid var(--ink);color:#fff}
+.bz small,.br small{display:block;font-size:13px;font-weight:600;opacity:.75}
+.bz:disabled,.br:disabled{opacity:.35;cursor:default}
+.br.end{background:#fff;color:#5b6678;border-color:#c3cad6}.br.arm{background:#dc2626;border-color:#dc2626;color:#fff}
+.bz.busy{background:#e8ecf2}
+.flash{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 0 0 var(--grn);transition:box-shadow .25s}
+.flash.on{box-shadow:inset 0 0 0 14px var(--grn)}
+.warn{padding:8px 10px;border-radius:10px;background:#fde8e8;color:#8a1c1c;font-size:14px;display:none}
+/* summary */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-size:13px;color:var(--mut);font-weight:600}
+.z{display:inline-block;min-width:54px;padding:2px 8px;border-radius:99px;color:#fff;font-weight:700;font-variant-numeric:tabular-nums;text-align:center}
+.z.red{background:var(--red)}.z.amb{background:var(--amb);color:#1a1200}.z.grn{background:var(--grn)}
+td small{display:block;color:var(--mut);font-size:12px}
+.asym{color:var(--red);font-weight:700}
+.scroll{overflow-x:auto}
+.hist{display:flex;align-items:center;gap:10px}.hist>div{flex:1}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:8px 0}
+dialog{max-height:90dvh;overflow:auto;border:0;border-radius:18px;padding:18px;width:min(92vw,520px);background:#fff;color:#0f1b2d}
+dialog::backdrop{background:#0008}
+dialog svg.big{display:block;width:100%;max-width:220px;height:auto;margin:0 auto 8px;background:#f3f6fa;border-radius:14px}
+.sr{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+@media(max-height:700px){.place svg{width:76px;height:88px}.sb{min-height:48px;font-size:18px}}
+@media print{.noprint,.bar,.top .ico{display:none!important}body{background:#fff;color:#000}.scr{display:none!important}#sum{display:block!important}}
+@media(prefers-reduced-motion:reduce){.flash,.gauge .fill{transition:none}}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section class="scr on" id="home">
+  <h1>Goniometer</h1>
+  <p class="mut">Sit the phone on the landmark, press <b>Zero</b>, take the joint to end range, press <b>Record</b>.</p>
+  <div class="card">
+    <label class="f"><span>Patient name or ID (optional)</span><input type="text" id="patient" autocomplete="off"></label>
+    <div class="row">
+      <button class="btn pri" id="bPlan">Plan a test list</button>
+      <button class="btn" id="bAsGo">Select as you go</button>
+    </div>
+    <p class="sm mut" id="resumeNote"></p>
+    <button class="btn wide" id="bResume" style="display:none;margin-top:6px">Resume current session</button>
+  </div>
+  <div class="row">
+    <button class="btn" id="bHist">Saved sessions</button>
+    <button class="btn" id="bSet">Settings and norms</button>
+  </div>
+  <p class="sm mut" id="sensNote" style="margin-top:16px"></p>
+  <p class="sm mut">Readings come from the phone's orientation sensors (gyroscope and accelerometer). Phone sensors are typically accurate to about ±1–3°; skin movement and placement matter more. Use the same landmarks every time. A screening tool, not a replacement for clinical judgement.</p>
+</section>
+
+<!-- PICKER -->
+<section class="scr" id="pick">
+  <div class="top"><button class="ico" data-go="home" aria-label="Back">←</button><h1>Plan your test list</h1></div>
+  <p class="sm mut">Quick sets</p><div class="chips" id="presets"></div>
+  <div id="tlist"></div>
+  <div class="bar"><button class="btn pri wide" id="bStart">Select tests to start</button></div>
+</section>
+
+<!-- MEASURE -->
+<section class="scr" id="run">
+  <div class="rtop">
+    <button class="ico" id="rClose" aria-label="Finish and show summary">
+      <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    <select id="rJoint" aria-label="Joint"></select>
+    <select id="rMove" aria-label="Movement"></select>
+  </div>
+  <div class="hint" id="rHint"></div>
+  <div class="sides" id="rSides">
+    <button class="sb L" id="sL">LEFT<small></small></button>
+    <button class="sb R" id="sR">RIGHT<small></small></button>
+    <button class="sb mid" id="sM" tabindex="-1">MIDLINE<small>single measure</small></button>
+    <button class="sb skip" id="sSkip">Skip<small>this one</small></button>
+  </div>
+  <button class="place" id="rPlace" aria-label="Phone placement, tap for full instructions">
+    <svg id="rFig" viewBox="0 0 120 140" aria-hidden="true"></svg>
+    <span class="tx"><span class="pg" id="rProg"></span><b>Phone:</b> <span id="rPl"></span><span class="more">Tap for position and movement</span></span>
+  </button>
+  <div class="warn" id="rWarn"></div>
+  <div class="meter">
+    <div class="gauge" id="gauge" aria-hidden="true">
+      <div class="z" id="zG" style="background:#dcf3e4"></div><div class="z" id="zA" style="background:#fdeccc"></div><div class="z" id="zR" style="background:#fbe0e0"></div>
+      <div class="fill" id="fill"></div><div class="nl" id="nl"></div><div class="om" id="om"></div>
+    </div>
+    <div class="read">
+      <div class="lab" id="rLab">Left, live</div>
+      <div class="big" id="rVal">–</div>
+      <div class="pc" id="rPct"></div>
+      <div class="stat" id="rStat"></div>
+      <div class="oth" id="rOth"></div>
+    </div>
+  </div>
+  <div class="btns" id="bM">
+    <button class="bz" id="bZero">Zero<small>start position</small></button>
+    <button class="br" id="bRec">Record<small>at end range</small></button>
+  </div>
+  <div class="btns" id="bD" style="display:none">
+    <button class="bz" id="aRedo">Redo</button>
+    <button class="br" id="aNext">Next</button>
+  </div>
+  <div class="flash" id="flash"></div>
+</section>
+
+<!-- SUMMARY -->
+<section class="scr" id="sum">
+  <div class="top"><button class="ico noprint" data-go="home" aria-label="Home">←</button><h1>Summary</h1></div>
+  <p class="mut" id="sumMeta"></p>
+  <div class="legend"><span><span class="z grn">≥ <span class="gP"></span>%</span> at norm</span><span><span class="z amb"><span class="aP"></span>%+</span> approaching</span><span><span class="z red">&lt; <span class="aP"></span>%</span> limited</span><span class="asym">red gap</span> L/R gap ≥ 15%</div>
+  <div class="scroll"><table id="sumT"></table></div>
+  <p class="sm mut">% = recorded angle ÷ reference norm. Norms are approximate adult values from the sources shown in Settings; edit them to match your clinic's references.</p>
+  <div class="row noprint" style="margin-top:12px">
+    <button class="btn" id="sMore">Add tests</button>
+    <button class="btn" id="sCopy">Copy table</button>
+    <button class="btn" id="sCsv">Download CSV</button>
+    <button class="btn" id="sPrint">Print / PDF</button>
+  </div>
+  <button class="btn pri wide noprint" id="sDone" style="margin-top:10px">Finish session</button>
+</section>
+
+<!-- HISTORY -->
+<section class="scr" id="hist">
+  <div class="top"><button class="ico" data-go="home" aria-label="Back">←</button><h1>Saved sessions</h1></div>
+  <div id="hList"></div>
+</section>
+
+<!-- SETTINGS -->
+<section class="scr" id="set">
+  <div class="top"><button class="ico" data-go="home" aria-label="Back">←</button><h1>Settings</h1></div>
+  <div class="card">
+    <label class="f"><span>Green when at least this % of norm</span><input type="number" id="sG" min="50" max="150" inputmode="numeric"></label>
+    <label class="f"><span>Amber from this % of norm (red below)</span><input type="number" id="sA" min="10" max="149" inputmode="numeric"></label>
+    <label class="f"><span>Which side first</span><select id="sSide"><option value="L">Left then right</option><option value="R">Right then left</option></select></label>
+    <label class="f"><span>Trials per side</span><select id="sTr"><option>1</option><option>2</option><option>3</option></select></label>
+    <label class="f"><span>With several trials, keep</span><select id="sComb"><option value="best">Best</option><option value="mean">Mean</option></select></label>
+    <label class="f"><span>Record button saves</span><select id="sMode"><option value="hold">The angle held just before the tap</option><option value="peak">The peak since Zero</option></select></label>
+    <label class="f"><span>Auto-record when held still for 1.5 s at end range</span><select id="sAuto"><option value="0">Off</option><option value="1">On (hands-free)</option></select></label>
+    <label class="f"><span>Haptic buzz when green is reached (also a short tap on Zero and Record)</span><select id="sHap"><option value="1">On</option><option value="0">Off</option></select></label>
+    <button class="btn wide" id="sHapTest" type="button">Test the buzz</button>
+    <p class="sm mut" id="sHapNote"></p>
+    <label class="f"><span>Sounds</span><select id="sSnd"><option value="1">On</option><option value="0">Off</option></select></label>
+    <label class="f"><span>Spoken cues (test and side)</span><select id="sVoice"><option value="1">On</option><option value="0">Off</option></select></label>
+  </div>
+  <h2>Reference norms (°)</h2>
+  <p class="sm mut">Edit any value; blank restores the default.</p>
+  <div id="normList"></div>
+</section>
+
+<dialog id="dlg"><div id="dlgBody"></div><div class="row" style="margin-top:14px"><button class="btn pri wide" id="dlgOk" style="background:#0f1b2d;color:#fff">OK</button></div></dialog>
+<input type="checkbox" switch id="hapSw" class="sr" aria-hidden="true" tabindex="-1"><label for="hapSw" id="hapLb" class="sr"></label>
+
+<script>
+{
+/* ---------- Placement pictures ----------
+ Each pose is a simple capsule figure in a 120 x 140 box: l = limbs [x1,y1,x2,y2,width], c = head [cx,cy,r], g = props (SVG).
+ Pictures are drawn for the LEFT side and mirrored for the right. */
+const PO = {
+ standSide:{l:[[60,31,58,72,14],[58,72,59,101,11],[59,101,58,127,9],[57,128,69,128,6],[60,36,60,57,8],[60,57,62,77,7]],c:[61,18,10]},
+ standBack:{l:[[60,30,60,72,20],[46,34,74,34,10],[46,36,42,56,8],[42,56,40,76,7],[74,36,78,56,8],[78,56,80,76,7],[53,74,67,74,12],[53,76,52,103,11],[52,103,52,128,9],[67,76,68,103,11],[68,103,68,128,9]],c:[60,17,10]},
+ sitBack:{g:'<rect x="34" y="86" width="52" height="6" rx="2" fill="#9aa6b8"/><path d="M40 92V128M80 92V128" stroke="#9aa6b8" stroke-width="3"/>',l:[[60,32,60,82,20],[46,37,74,37,10],[46,39,52,54,8],[52,54,70,47,7],[74,39,68,54,8],[68,54,50,47,7],[52,84,68,84,12]],c:[60,19,10]},
+ quad:{l:[[40,104,62,122,11],[62,122,34,125,9],[40,104,80,96,15],[80,98,82,118,8],[82,118,104,124,7],[76,96,64,76,7]],c:[94,98,9]},
+ headSide:{l:[[60,104,60,140,40],[60,70,60,94,16]],c:[60,50,22],g:'<circle cx="82" cy="52" r="4" fill="#c5cfdc"/><circle cx="56" cy="56" r="3.5" fill="#9aa6b8"/>'},
+ headFront:{l:[[60,104,60,140,40],[30,102,90,102,16],[60,70,60,94,16]],c:[60,50,22],g:'<circle cx="52" cy="56" r="2.5" fill="#7d8aa0"/><circle cx="68" cy="56" r="2.5" fill="#7d8aa0"/>'},
+ headTop:{l:[[24,76,96,76,24]],c:[60,66,21],g:'<circle cx="60" cy="43" r="5" fill="#c5cfdc"/>'},
+ supineArm:{g:'<rect x="4" y="111" width="112" height="7" rx="2" fill="#9aa6b8"/>',l:[[22,100,56,100,22],[56,100,90,100,8],[90,100,90,68,7]]},
+ wrist:{g:'<rect x="4" y="95" width="78" height="9" rx="2" fill="#9aa6b8"/>',l:[[12,90,78,90,10],[78,90,98,92,9],[98,92,107,95,5]]},
+ supineSide:{g:'<rect x="2" y="107" width="116" height="7" rx="2" fill="#9aa6b8"/>',l:[[26,99,66,99,15],[66,99,90,99,11],[90,99,110,99,9],[111,98,112,87,6],[30,101,52,103,7]],c:[14,96,9]},
+ proneSide:{g:'<rect x="2" y="107" width="116" height="7" rx="2" fill="#9aa6b8"/>',l:[[26,99,66,99,15],[66,99,90,99,11],[90,99,110,99,9],[110,100,117,103,5],[30,101,52,103,7]],c:[14,96,9]},
+ supine9090:{g:'<rect x="2" y="107" width="116" height="7" rx="2" fill="#9aa6b8"/>',l:[[26,99,66,99,15],[66,99,66,72,11],[66,72,92,72,9],[92,72,93,61,6],[30,101,52,103,7]],c:[14,96,9]},
+ supineTop:{l:[[60,28,60,70,20],[46,32,74,32,10],[46,34,42,70,7],[74,34,78,70,7],[53,72,67,72,12],[53,74,52,128,10],[67,74,68,128,10]],c:[60,16,10]},
+ sitFront:{g:'<rect x="34" y="66" width="52" height="6" rx="2" fill="#9aa6b8"/><path d="M38 72V128M82 72V128" stroke="#9aa6b8" stroke-width="3"/>',l:[[60,27,60,64,20],[46,31,74,31,10],[46,33,44,58,7],[74,33,76,58,7],[52,66,52,76,12],[68,66,68,76,12],[52,76,52,118,9],[68,76,68,118,9],[47,121,56,121,6],[64,121,73,121,6]],c:[60,15,10]},
+ ankle:{g:'<rect x="2" y="110" width="116" height="7" rx="2" fill="#9aa6b8"/>',l:[[6,100,76,100,14],[78,102,82,68,11],[74,104,82,104,9]]},
+ lunge:{g:'<path d="M110 8V132" stroke="#7d8aa0" stroke-width="3"/><path d="M86 127V92" stroke="#7d8aa0" stroke-width="1.5" stroke-dasharray="3 3"/>',l:[[86,128,100,128,6],[86,127,102,98,9],[102,98,72,80,11],[72,80,54,104,11],[54,104,34,126,9],[34,126,28,128,5],[72,80,68,40,14],[68,45,102,54,7]],c:[68,27,10]},
+};
+// per test: pose, phone [x,y,w,h,rot], arrow [cx,cy,r,a0,a1,ry?]
+const FIG = {
+ lflex:['standSide',[50,62,6,16,0],[58,72,44,-85,-25]],
+ lext:['standSide',[50,62,6,16,0],[58,72,44,-95,-150]],
+ lsf:['standBack',[60,60,9,16,0],[60,74,48,-95,-135]],
+ trot:['sitBack',[60,42,20,8,0],[60,26,30,20,160,8]],
+ tqrot:['quad',[66,94,13,5,-11],[72,96,26,-20,-115]],
+ cflex:['headSide',[54,42,12,22,0],[60,92,54,-82,-45]],
+ cext:['headSide',[54,42,12,22,0],[60,92,54,-98,-135]],
+ csf:['headFront',[60,36,11,18,0],[60,94,62,-95,-125]],
+ crot:['headTop',[60,66,10,19,0],[60,66,34,-85,-150]],
+ sflex:['standSide',[64,46,5,14,0],[60,36,36,85,-60]],
+ sabd:['standBack',[42,47,5,14,12],[46,34,38,95,215]],
+ ser:['supineArm',[90,80,7,18,0],[90,100,26,-92,-20]],
+ sir:['supineArm',[90,80,7,18,0],[90,100,36,-88,-155]],
+ eflex:['standSide',[63,67,5,14,-5],[60,57,24,85,-40]],
+ wflex:['wrist',[90,85,16,5,4],[80,90,28,8,65]],
+ wext:['wrist',[90,85,16,5,4],[80,90,28,-6,-60]],
+ hflex:['supineSide',[79,94,16,5,0],[66,99,34,-8,-80]],
+ hext:['proneSide',[79,94,16,5,0],[66,99,34,-6,-40]],
+ habd:['supineTop',[68,92,6,16,0],[67,74,52,90,55]],
+ hir:['sitFront',[68,95,6,15,0],[68,76,44,88,52]],
+ her:['sitFront',[68,95,6,15,0],[68,76,44,92,128]],
+ slr:['supineSide',[100,94,16,5,0],[66,99,46,-5,-62]],
+ kflex:['proneSide',[100,94,16,5,0],[90,99,24,-5,-115]],
+ ake:['supine9090',[80,67,16,5,0],[66,72,30,-5,-70]],
+ ktw:['lunge',[95,111,6,17,29],[86,127,40,-62,-80]],
+ adf:['ankle',[89,82,6,22,0],[80,102,40,-80,-122]],
+ apf:['ankle',[89,82,6,22,0],[80,102,40,-80,-38]],
+};
+function figSVG(id,side){
+  const f=FIG[id];if(!f)return'';const p=PO[f[0]],[px,py,pw,ph,pr]=f[1],a=f[2];
+  let s=p.g||'';
+  s+=p.l.map(l=>'<line x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[3]+'" stroke="#c5cfdc" stroke-width="'+l[4]+'" stroke-linecap="round"/>').join('');
+  if(p.c)s+='<circle cx="'+p.c[0]+'" cy="'+p.c[1]+'" r="'+p.c[2]+'" fill="#c5cfdc"/>';
+  if(a){const [cx,cy,r,a0,a1,ry]=a,R=ry||r,rad=d=>d*Math.PI/180,x0=cx+r*Math.cos(rad(a0)),y0=cy+R*Math.sin(rad(a0)),x1=cx+r*Math.cos(rad(a1)),y1=cy+R*Math.sin(rad(a1));
+    const sw=a1>a0?1:0,lg=Math.abs(a1-a0)>180?1:0,ang=rad(a1)+(sw?Math.PI/2:-Math.PI/2),hx=Math.cos(ang),hy=Math.sin(ang)*(R/r);
+    const n=Math.hypot(hx,hy),ux=hx/n,uy=hy/n,b1=[x1-ux*7-uy*4,y1-uy*7+ux*4],b2=[x1-ux*7+uy*4,y1-uy*7-ux*4];
+    s+='<path d="M'+x0.toFixed(1)+' '+y0.toFixed(1)+' A'+r+' '+R+' 0 '+lg+' '+sw+' '+x1.toFixed(1)+' '+y1.toFixed(1)+'" fill="none" stroke="#0f1b2d" stroke-width="2.2" stroke-dasharray="5 3"/>'+
+       '<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+' L'+b1[0].toFixed(1)+' '+b1[1].toFixed(1)+' L'+b2[0].toFixed(1)+' '+b2[1].toFixed(1)+'Z" fill="#0f1b2d"/>'}
+  s+='<rect x="'+(px-pw/2)+'" y="'+(py-ph/2)+'" width="'+pw+'" height="'+ph+'" rx="1.8" fill="#0ea5e9" stroke="#0f1b2d" stroke-width="1.3" transform="rotate('+pr+' '+px+' '+py+')"/>';
+  return side==='R'?'<g transform="translate(120 0) scale(-1 1)">'+s+'</g>':s;
+}
+
+/* ---------- Test catalogue ----------
+ mode: tilt = change of the phone's angle to gravity from Zero (sagittal/frontal plane movements)
+       yaw  = rotation about the vertical from Zero (movements in a horizontal plane)
+       abs  = angle of the phone's long edge from vertical, no Zero (e.g. shin angle)
+ mv = short name in the movement menu */
+const T = [
+ {id:'lflex',r:'Lumbar',mv:'Flexion',n:'Lumbar flexion',m:'tilt',s:0,norm:60,src:'AMA Guides 5th ed.',pos:'Standing, feet hip-width, knees straight.',pl:'flat on the mid-lumbar spine (L3), long edge along the spine, top towards the head.',mo:'Bend forward as far as possible, knees straight.'},
+ {id:'lext',r:'Lumbar',mv:'Extension',n:'Lumbar extension',m:'tilt',s:0,norm:25,src:'AMA Guides 5th ed.',pos:'Standing, hands on buttocks.',pl:'flat on the mid-lumbar spine (L3), long edge along the spine.',mo:'Lean back as far as possible.'},
+ {id:'lsf',r:'Lumbar',mv:'Side flexion',n:'Lumbar side flexion',m:'tilt',s:1,norm:25,src:'AMA Guides 5th ed.',pos:'Standing, arms by sides.',pl:'flat on the spine at T12/L1, long edge along the spine.',mo:'Slide the hand down the side of the leg, no forward lean.'},
+ {id:'trot',r:'Thoracic',mv:'Rotation (seated)',n:'Seated thoracic rotation',m:'yaw',s:1,norm:45,src:'Approx. adult mean; method-dependent',pos:'Sitting upright, feet flat, arms crossed, pelvis fixed.',pl:'flat on the upper thoracic spine (T1–T3), long edge horizontal across the spine, in line with the landmarks.',mo:'Rotate the trunk as far as possible, head moving with the trunk.'},
+ {id:'tqrot',r:'Thoracic',mv:'Rotation (lumbar-locked)',n:'Lumbar-locked rotation (quadruped)',m:'tilt',s:1,norm:50,src:'Johnson et al. 2012; approx.',pos:'Kneeling, sitting back onto heels, forearms on the floor, one hand behind the back.',pl:'flat on the upper thoracic spine (T1–T3), long edge across the spine.',mo:'Rotate the free elbow towards the ceiling.'},
+ {id:'cflex',r:'Cervical',mv:'Flexion',n:'Cervical flexion',m:'tilt',s:0,norm:50,src:'AMA Guides 5th ed.',pos:'Sitting upright, head neutral.',pl:'on the side of the head above the ear, long edge vertical.',mo:'Chin to chest.'},
+ {id:'cext',r:'Cervical',mv:'Extension',n:'Cervical extension',m:'tilt',s:0,norm:60,src:'AMA Guides 5th ed.',pos:'Sitting upright, head neutral.',pl:'on the side of the head above the ear, long edge vertical.',mo:'Look up to the ceiling.'},
+ {id:'csf',r:'Cervical',mv:'Side flexion',n:'Cervical side flexion',m:'tilt',s:1,norm:45,src:'AMA Guides 5th ed.',pos:'Sitting upright, shoulders still.',pl:'flat on the forehead, long edge vertical.',mo:'Ear towards shoulder.'},
+ {id:'crot',r:'Cervical',mv:'Rotation',n:'Cervical rotation',m:'yaw',s:1,norm:80,src:'AMA Guides 5th ed.',pos:'Sitting upright (or supine), shoulders still.',pl:'flat on top of the head, long edge front to back.',mo:'Turn the head as far as possible.'},
+ {id:'sflex',r:'Shoulder',mv:'Flexion',n:'Shoulder flexion',m:'tilt',s:1,norm:180,src:'AAOS (Greene & Heckman 1994)',pos:'Standing or supine, arm by side, thumb up.',pl:'on the lateral upper arm, long edge along the humerus.',mo:'Raise the arm forwards and overhead.'},
+ {id:'sabd',r:'Shoulder',mv:'Abduction',n:'Shoulder abduction',m:'tilt',s:1,norm:180,src:'AAOS (Greene & Heckman 1994)',pos:'Standing, arm by side, palm forward.',pl:'on the back of the upper arm, long edge along the humerus.',mo:'Raise the arm out to the side and overhead.'},
+ {id:'ser',r:'Shoulder',mv:'External rotation (90° abd)',n:'Shoulder ER at 90° abduction',m:'tilt',s:1,norm:90,src:'AAOS (Greene & Heckman 1994)',pos:'Supine, shoulder 90° abducted, elbow 90°, forearm vertical.',pl:'on the forearm, long edge along the forearm.',mo:'Rotate the forearm back towards the bed.'},
+ {id:'sir',r:'Shoulder',mv:'Internal rotation (90° abd)',n:'Shoulder IR at 90° abduction',m:'tilt',s:1,norm:70,src:'AAOS (Greene & Heckman 1994)',pos:'Supine, shoulder 90° abducted, elbow 90°, forearm vertical.',pl:'on the forearm, long edge along the forearm.',mo:'Rotate the forearm forwards towards the bed, scapula stabilised.'},
+ {id:'eflex',r:'Elbow and wrist',mv:'Elbow flexion',n:'Elbow flexion',m:'tilt',s:1,norm:150,src:'AAOS (Greene & Heckman 1994)',pos:'Standing, arm by side, elbow straight, palm forward.',pl:'on the front of the forearm, long edge along it.',mo:'Bend the elbow fully.'},
+ {id:'wflex',r:'Elbow and wrist',mv:'Wrist flexion',n:'Wrist flexion',m:'tilt',s:1,norm:80,src:'AAOS (Greene & Heckman 1994)',pos:'Forearm pronated on a table, hand over the edge, wrist neutral.',pl:'on the back of the hand.',mo:'Bend the wrist down.'},
+ {id:'wext',r:'Elbow and wrist',mv:'Wrist extension',n:'Wrist extension',m:'tilt',s:1,norm:70,src:'AAOS (Greene & Heckman 1994)',pos:'Forearm pronated on a table, hand over the edge, wrist neutral.',pl:'on the back of the hand.',mo:'Lift the hand up.'},
+ {id:'hflex',r:'Hip',mv:'Flexion',n:'Hip flexion',m:'tilt',s:1,norm:120,src:'AAOS (Greene & Heckman 1994)',pos:'Supine, legs straight.',pl:'on the front of the mid-thigh, long edge along the femur.',mo:'Bring the knee towards the chest (knee bent), no posterior pelvic tilt.'},
+ {id:'hext',r:'Hip',mv:'Extension',n:'Hip extension',m:'tilt',s:1,norm:30,src:'AAOS (Greene & Heckman 1994)',pos:'Prone, legs straight.',pl:'on the back of the mid-thigh, long edge along the femur.',mo:'Lift the straight leg, pelvis flat.'},
+ {id:'habd',r:'Hip',mv:'Abduction',n:'Hip abduction',m:'yaw',s:1,norm:45,src:'AAOS (Greene & Heckman 1994)',pos:'Supine, legs straight, pelvis level.',pl:'flat on the front of the mid-thigh, long edge along the femur.',mo:'Slide the leg out to the side.'},
+ {id:'hir',r:'Hip',mv:'Internal rotation',n:'Hip internal rotation',m:'tilt',s:1,norm:45,src:'AAOS (Greene & Heckman 1994)',pos:'Sitting, hips and knees at 90°, thigh supported.',pl:'on the front of the shin, long edge along the tibia.',mo:'Swing the foot outwards (hip rotates in), no hip hitch.'},
+ {id:'her',r:'Hip',mv:'External rotation',n:'Hip external rotation',m:'tilt',s:1,norm:45,src:'AAOS (Greene & Heckman 1994)',pos:'Sitting, hips and knees at 90°, thigh supported.',pl:'on the front of the shin, long edge along the tibia.',mo:'Swing the foot inwards (hip rotates out).'},
+ {id:'slr',r:'Hip',mv:'Straight leg raise',n:'Straight leg raise',m:'tilt',s:1,norm:80,src:'Norkin & White; approx.',pos:'Supine, legs straight, other leg flat.',pl:'on the front of the shin, long edge along the tibia.',mo:'Raise the straight leg passively to first firm resistance.'},
+ {id:'kflex',r:'Knee and ankle',mv:'Knee flexion',n:'Knee flexion',m:'tilt',s:1,norm:135,src:'AAOS (Greene & Heckman 1994)',pos:'Prone, knee straight.',pl:'on the back of the lower leg, long edge along the tibia.',mo:'Bend the knee fully.'},
+ {id:'ake',r:'Knee and ankle',mv:'Active knee extension (90/90)',n:'Active knee extension (90/90)',m:'tilt',s:1,norm:70,src:'Within 20° of full extension; Gajdosik & Lusin 1983',pos:'Supine, hip and knee at 90°, thigh held vertical.',pl:'on the front of the shin, long edge along the tibia.',mo:'Straighten the knee as far as possible, thigh stays vertical.'},
+ {id:'ktw',r:'Knee and ankle',mv:'Knee to wall (shin angle)',n:'Knee to wall (shin angle)',m:'abs',s:1,norm:35,src:'Bennell et al. 1998; < 35° restricted (Konor et al. 2012)',pos:'Lunge facing a wall, heel down, knee over the 2nd toe.',pl:'on the front of the shin, 15 cm below the tibial tuberosity, long edge along the tibia.',mo:'Drive the knee forward to the wall, heel down. Reads the shin angle from vertical: no Zero needed.'},
+ {id:'adf',r:'Knee and ankle',mv:'Ankle dorsiflexion',n:'Ankle dorsiflexion (non weight-bearing)',m:'tilt',s:1,norm:20,src:'AAOS (Greene & Heckman 1994)',pos:'Supine or long sitting, knee straight, ankle neutral.',pl:'on the sole of the foot, long edge along the foot.',mo:'Pull the foot up.'},
+ {id:'apf',r:'Knee and ankle',mv:'Ankle plantarflexion',n:'Ankle plantarflexion',m:'tilt',s:1,norm:50,src:'AAOS (Greene & Heckman 1994)',pos:'Supine or long sitting, ankle neutral.',pl:'on the sole of the foot, long edge along the foot.',mo:'Point the foot down.'},
+];
+const TM = Object.fromEntries(T.map(t=>[t.id,t]));
+const REG = [...new Set(T.map(t=>t.r))];
+const PRESETS = [
+ ['Lumbar screen',['lflex','lext','lsf']],
+ ['Thoracic',['trot','tqrot']],
+ ['Cervical',['cflex','cext','csf','crot']],
+ ['Shoulder',['sflex','sabd','ser','sir']],
+ ['Hip',['hflex','hext','hir','her','slr']],
+ ['Knee and ankle',['ktw','kflex','ake','adf']],
+];
+
+/* ---------- Storage (saves as you go) ---------- */
+const LS = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const DEF = {green:100,amber:75,first:'L',trials:1,comb:'best',mode:'hold',auto:0,hap:1,snd:1,voice:1,norms:{}};
+let S = Object.assign({},DEF,LS.get('gonio.settings',{}));
+let sessions = LS.get('gonio.sessions',[]);
+let cur = sessions.find(x=>x.id===LS.get('gonio.current',null)) || null;
+const saveS = ()=>LS.set('gonio.settings',S);
+const saveAll = ()=>{sessions=sessions.filter(x=>x.results.length||x===cur);LS.set('gonio.sessions',sessions);LS.set('gonio.current',cur?cur.id:null)};
+const norm = id => S.norms[id] ?? TM[id].norm;
+
+const $ = id=>document.getElementById(id);
+const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const show = id=>{document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));window.scrollTo(0,0);if(id==='home')renderHome()};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+const fmtDate = ts=>new Date(ts).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
+function info(html){$('dlgBody').innerHTML=html;$('dlg').showModal()}
+$('dlgOk').onclick=()=>$('dlg').close();
+
+/* ---------- Sensors ---------- */
+const D2R = Math.PI/180;
+let last = null, sensOn = false, gotData = false, gotOri = false, motU = null;
+function rot(a,b,g){ // W3C DeviceOrientation: R = Rz(a)·Rx(b)·Ry(g), device -> earth
+  a*=D2R;b*=D2R;g*=D2R;const cA=Math.cos(a),sA=Math.sin(a),cB=Math.cos(b),sB=Math.sin(b),cG=Math.cos(g),sG=Math.sin(g);
+  return [[cA*cG-sA*sB*sG,-cB*sA,cG*sA*sB+cA*sG],[cG*sA+cA*sB*sG,cA*cB,sA*sG-cA*cG*sB],[-cB*sG,sB,cB*cG]];
+}
+function onOri(e){
+  if(e.beta==null||e.gamma==null)return;
+  gotOri=true;const R=rot(e.alpha||0,e.beta,e.gamma);
+  last={t:performance.now(),R,u:R[2].slice()};gotData=true;tick(last);
+}
+function onMot(e){ // fallback for tilt when orientation is unavailable
+  if(gotOri)return; const g=e.accelerationIncludingGravity; if(!g||g.x==null)return;
+  const n=Math.hypot(g.x,g.y,g.z)||1,u=[g.x/n,g.y/n,g.z/n];
+  if(motU){for(let i=0;i<3;i++)motU[i]+=(u[i]-motU[i])*0.2}else motU=u;
+  const m=Math.hypot(...motU);last={t:performance.now(),R:null,u:motU.map(v=>v/m)};gotData=true;tick(last);
+}
+function warn(msg){$('rWarn').style.display=msg?'block':'none';$('rWarn').textContent=msg||''}
+async function enableSensors(){
+  if(sensOn)return true;
+  try{
+    if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+      const r=await DeviceOrientationEvent.requestPermission(); if(r!=='granted'){info('<h2>Motion access is off</h2><p>Allow motion sensors for this site, then try again.</p><p class="sm mut">iPhone: close and reopen the page and tap Allow when asked. If it never asks, Settings → Apps → Safari → Advanced → Website Data, remove this site, and reload. Android Chrome: lock icon in the address bar → Permissions → Motion sensors.</p>');return false}
+      try{if(DeviceMotionEvent.requestPermission)await DeviceMotionEvent.requestPermission()}catch{}
+    }
+  }catch(err){info('<h2>Motion access</h2><p>Tap a button to allow motion sensors. On iPhone the page must be opened over https.</p>');return false}
+  window.addEventListener('deviceorientation',onOri);
+  window.addEventListener('devicemotion',onMot);
+  sensOn=true;
+  setTimeout(()=>{if(!gotData)warn('No motion sensor data yet. Use a phone, open the page over https, and allow motion access.')},2000);
+  return true;
+}
+
+/* ---------- Feedback: sound, haptic, voice, wake lock ---------- */
+let ac=null;
+function unlockAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch{}}
+function beep(f=880,d=.09,when=0,vol=.25){if(!S.snd||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch{}}
+function chime(){beep(660,.12);beep(990,.18,.12)}
+function buzz(p=[60,50,60]){if(!S.hap)return;if(navigator.vibrate){navigator.vibrate(p)}else{try{$('hapLb').click()}catch{}}}
+function say(txt){if(!S.voice||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.rate=1.05;speechSynthesis.speak(u)}catch{}}
+let wl=null;
+async function wake(on){try{if(on&&'wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}else if(!on&&wl){await wl.release();wl=null}}catch{}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('run').classList.contains('on'))wake(true)});
+
+/* ---------- Measuring state ---------- */
+let plan=null, tid='lflex', side='L', trial=[], guide=null, pickArea=null, setQ=null, skipped=new Set();
+let st='idle', z=null, buf=[], ema=null, peak=0, zone='', zeroT=0;
+const sideName = s=>s==='L'?'Left':s==='R'?'Right':'';
+const other = s=>s==='L'?'R':'L';
+const res = (id,sd)=>cur?cur.results.find(r=>r.tid===id&&r.side===sd):null;
+const has = (id,sd)=>!!res(id,sd)||skipped.has(id+sd);
+const allDone = id=>TM[id].s?has(id,'L')&&has(id,'R'):has(id,'');
+function angleOf(smp){
+  const t=TM[tid];
+  if(t.m==='abs')return Math.acos(Math.min(1,Math.abs(smp.u[1])))/D2R;
+  if(!z)return null;
+  if(t.m==='tilt'){const d=z.u[0]*smp.u[0]+z.u[1]*smp.u[1]+z.u[2]*smp.u[2];return Math.acos(Math.max(-1,Math.min(1,d)))/D2R}
+  if(!smp.R||z.k==null)return null; // rotation needs the gyroscope
+  const h=Math.atan2(smp.R[1][z.k],smp.R[0][z.k]);let d=(h-z.h)/D2R;d=((d+540)%360)-180;return Math.abs(d);
+}
+function zoneOf(v,id){const p=Math.round(v)/norm(id)*100;return p>=S.green?'grn':p>=S.amber?'amb':'red'}
+const ZC={grn:'#16a34a',amb:'#d97706',red:'#dc2626'}, ZT={grn:'#15803d',amb:'#b45309',red:'#dc2626'};
+const scaleMax = id=>norm(id)*Math.max(1.25,S.green/100+.25);
+function tick(smp){
+  if(!$('run').classList.contains('on'))return;
+  if(st==='zeroing'){if(smp.t-zeroT>350)z.samples.push(smp);if(smp.t-zeroT>900)finishZero();return}
+  if(st!=='measuring')return;
+  const a=angleOf(smp); if(a==null)return;
+  buf.push({t:smp.t,a}); while(buf.length&&smp.t-buf[0].t>2500)buf.shift();
+  ema=ema==null?a:ema+(a-ema)*0.3; if(smp.t-zeroT>300)peak=Math.max(peak,ema);
+  draw(ema);
+  const zn=zoneOf(ema,tid);
+  if(zn==='grn'&&zone!=='grn'){buzz([220,90,220]);chime();$('flash').classList.add('on');setTimeout(()=>$('flash').classList.remove('on'),450)}
+  zone=zn;
+  if(S.auto&&ema>5&&smp.t-zeroT>1200){const w=buf.filter(b=>smp.t-b.t<1500);const mn=Math.min(...w.map(b=>b.a)),mx=Math.max(...w.map(b=>b.a));
+    if(w.length>8&&mx-mn<1.5&&smp.t-w[0].t>1300)record(true)}
+}
+function draw(v){
+  const n=norm(tid),mx=scaleMax(tid);
+  if(v==null){$('rVal').textContent='–';$('rVal').style.color='#0f1b2d';$('fill').style.height='0';$('rPct').textContent='Norm '+n+'°';return}
+  const zn=zoneOf(v,tid);
+  $('rVal').textContent=Math.round(v)+'°';$('rVal').style.color=ZT[zn];
+  $('fill').style.height=Math.min(100,v/mx*100)+'%';$('fill').style.background=ZC[zn];
+  $('rPct').textContent=Math.round(v/n*100)+'% of '+n+'° norm';
+  $('rStat').textContent=st==='measuring'&&TM[tid].m!=='abs'?'Peak '+Math.round(peak)+'°':'';
+  renderOther(v);
+}
+function renderGauge(){
+  const n=norm(tid),mx=scaleMax(tid),g=n*S.green/100,a=n*S.amber/100,pc=x=>Math.min(100,x/mx*100);
+  Object.assign($('zR').style,{bottom:'0',height:pc(a)+'%'});Object.assign($('zA').style,{bottom:pc(a)+'%',height:(pc(g)-pc(a))+'%'});
+  Object.assign($('zG').style,{bottom:pc(g)+'%',top:'0'});$('nl').style.bottom='calc('+pc(n)+'% - 1px)';
+  const o=TM[tid].s&&res(tid,other(side));
+  $('om').style.display=o?'block':'none';
+  if(o){$('om').style.bottom=pc(o.value)+'%';$('om').style.borderColor=side==='L'?'var(--right)':'var(--left)'}
+}
+function renderOther(v){
+  const t=TM[tid];let h='';
+  if(t.s){const o=res(tid,other(side)),me=res(tid,side);
+    h+='<div><span style="color:'+(side==='L'?'var(--right)':'var(--left)')+'">- - </span>'+sideName(other(side))+', recorded<b>'+(o?Math.round(o.value)+'°':'–')+'</b></div>';
+    const val=v!=null?v:me?me.value:null;
+    if(o&&val!=null){const m=Math.max(o.value,val),gp=m?Math.round(Math.abs(o.value-val)/m*100):0;h+='<div>L/R gap<b style="color:'+(gp>=15?'var(--red)':'inherit')+'">'+gp+'%</b></div>'}}
+  else h='<div>Midline test: one measure</div>';
+  $('rOth').innerHTML=h;
+}
+function setButtons(kind){
+  const t=TM[tid],abs=t.m==='abs',bz=$('bZero'),br=$('bRec');
+  $('bM').style.display=kind==='done'?'none':'flex';$('bD').style.display=kind==='done'?'flex':'none';
+  bz.classList.toggle('busy',kind==='wait');
+  bz.disabled=abs||kind==='wait';
+  bz.innerHTML=abs?'Zero<small>not needed</small>':kind==='wait'?'Hold still…<small>zeroing</small>':kind==='rec'?'Re-zero<small>start again</small>':'Zero<small>start position</small>';
+  disarmEnd();br.disabled=kind==='wait';br.classList.toggle('end',kind==='zero');
+  br.innerHTML=kind==='zero'?'End testing<small>tap twice to finish</small>':'Record<small>'+(trial.length?'trial '+(trial.length+1)+' of '+S.trials:S.auto?'or hold still at end range':'at end range')+'</small>';
+}
+function fillMenus(){
+  const area=guide==='area'?'':guide==='move'?pickArea:TM[tid].r,j=$('rJoint'),m=$('rMove');
+  j.innerHTML=(area?'':'<option value="" selected disabled>Body area…</option>')+REG.map(r=>'<option'+(r===area?' selected':'')+'>'+r+'</option>').join('');
+  const ts=area?T.filter(t=>t.r===area):[],done=id=>res(id,'L')||res(id,'R')||res(id,'')?' ✓':'';
+  m.innerHTML=(guide?'<option value="" selected disabled>Movement…</option>':'')+(ts.length?'<option value="all">All '+area.toLowerCase()+' ('+ts.length+')</option>':'')+
+    ts.map(t=>'<option value="'+t.id+'"'+(!guide&&t.id===tid?' selected':'')+'>'+t.mv+(setQ&&!guide?' ('+(setQ.indexOf(t.id)+1||'–')+'/'+setQ.length+')':'')+done(t.id)+'</option>').join('');
+  m.disabled=guide==='area';
+  j.classList.toggle('hl',guide==='area');m.classList.toggle('hl',guide==='move');
+  $('run').classList.toggle('choose',!!guide);
+  $('rHint').textContent=guide==='area'?(cur&&cur.results.length?'Choose the next body area':'Start here: choose a body area'):guide==='move'?'Now choose a movement, or All':'';
+}
+function startChoose(level,msg){
+  guide=level;setQ=null;st='idle';disarmEnd();if(level==='move')pickArea=TM[tid].r;fillMenus();
+  say(msg||(level==='area'?'Choose a body area.':'Choose a movement.'));
+}
+function renderSides(){
+  const t=TM[tid];
+  ['L','R'].forEach(s=>{const b=$('s'+s),r=res(tid,s);b.style.display=t.s?'':'none';b.classList.toggle('on',side===s);
+    b.querySelector('small').textContent=r?Math.round(r.value)+'° saved':(side===s?'measuring':'tap to switch')});
+  $('sM').style.display=t.s?'none':'';
+}
+function finishSet(){ // nothing left in this movement or set
+  if(plan&&!setQ){wake(false);openSummary();return}
+  const wasAll=!!setQ;setQ=null;
+  if(plan){const todo=plan.find(id=>!allDone(id));if(todo){setTest(todo,TM[todo].s&&has(todo,S.first)?other(S.first):S.first);return}wake(false);openSummary();return}
+  startChoose(wasAll?'area':'move',wasAll?'Set complete. Choose the next body area.':'Done. Choose the next movement.');
+}
+function setTest(id,sd,quiet){
+  guide=null;tid=id;const t=TM[id];side=t.s?(sd||S.first):'';trial=[];st='idle';z=null;buf=[];ema=null;peak=0;zone='';warn('');
+  fillMenus();renderSides();renderGauge();
+  $('rFig').innerHTML=figSVG(id,side);$('rPl').textContent=t.pl.charAt(0).toUpperCase()+t.pl.slice(1);
+  $('rProg').textContent=t.n+(setQ&&setQ.includes(id)?' · '+(setQ.indexOf(id)+1)+' of '+setQ.length+' in '+t.r.toLowerCase():plan?(plan.includes(id)?' · test '+(plan.indexOf(id)+1)+' of '+plan.length:' · extra test'):'');
+  $('rLab').textContent=(t.s?sideName(side):'Midline')+(t.m==='abs'?', shin angle':', live');
+  draw(null);renderOther(null);$('rStat').textContent='';
+  if(t.m==='yaw'&&last&&!last.R)warn('Rotation tests need a gyroscope, which this device is not reporting.');
+  if(t.m==='abs'){st='measuring';zeroT=performance.now();setButtons('rec')}else setButtons('zero');
+  if(!quiet)say((t.s?sideName(side)+' side. ':'')+t.n+'.');
+}
+function doZero(){
+  if(!last){warn('Waiting for sensor data…');enableSensors();return}
+  st='zeroing';zeroT=performance.now();z={samples:[]};setButtons('wait');draw(null);
+  setTimeout(()=>{if(st==='zeroing')finishZero()},1300);
+}
+function finishZero(){
+  const sm=z.samples.length?z.samples:[last],u=[0,0,0];sm.forEach(x=>{for(let i=0;i<3;i++)u[i]+=x.u[i]});const n=Math.hypot(...u)||1;z.u=u.map(v=>v/n);
+  if(sm[sm.length-1].R){const k=[0,1,2].reduce((b,i)=>Math.abs(z.u[i])<Math.abs(z.u[b])?i:b,0);z.k=k;
+    let sx=0,sy=0;sm.forEach(x=>{if(x.R){const h=Math.atan2(x.R[1][k],x.R[0][k]);sx+=Math.cos(h);sy+=Math.sin(h)}});z.h=Math.atan2(sy,sx)}
+  st='measuring';zeroT=performance.now();buf=[];ema=null;peak=0;zone='';beep(1200,.07);buzz([30]);setButtons('rec');draw(0);
+}
+function record(auto){
+  if(st!=='measuring')return;const now=performance.now();let v;
+  if(S.mode==='peak'&&!auto&&TM[tid].m!=='abs')v=peak;
+  else{const w=buf.filter(b=>now-b.t<(auto?1000:550)&&now-b.t>(auto?0:60)).map(b=>b.a).sort((a,b)=>a-b);v=w.length?w[w.length>>1]:ema}
+  if(v==null)return;
+  v=Math.round(v*10)/10;trial.push(v);beep(1500,.08);beep(1500,.08,.12);buzz([40]);
+  if(trial.length<+S.trials){say('Trial '+(trial.length+1));buf=[];ema=null;peak=0;zone='';draw(null);
+    if(TM[tid].m==='abs'){st='measuring';setButtons('rec')}else{st='idle';z=null;setButtons('zero')}return}
+  const val=S.comb==='mean'?Math.round(trial.reduce((a,b)=>a+b,0)/trial.length*10)/10:Math.max(...trial);
+  cur.results=cur.results.filter(r=>!(r.tid===tid&&r.side===side));
+  cur.results.push({tid,side,value:val,trials:trial.slice(),norm:norm(tid),t:Date.now()});
+  cur.updated=Date.now();saveAll();
+  st='done';setButtons('done');renderSides();fillMenus();renderGauge();
+  const zn=zoneOf(val,tid);$('rVal').textContent=Math.round(val)+'°';$('rVal').style.color=ZT[zn];
+  $('fill').style.height=Math.min(100,val/scaleMax(tid)*100)+'%';$('fill').style.background=ZC[zn];
+  $('rPct').textContent=Math.round(val/norm(tid)*100)+'% of '+norm(tid)+'° norm';
+  $('rStat').textContent='Saved'+(trial.length>1?' · trials '+trial.map(Math.round).join(', '):'');renderOther(null);
+  const nx=nextOf();$('aNext').innerHTML='Next<small>'+(nx?(nx[0]===tid?sideName(nx[1])+' side':esc(TM[nx[0]].n)):setQ?(plan?'back to the plan':'choose next body area'):plan?'summary':'choose next movement')+'</small>';
+  say(Math.round(val)+' degrees.');
+}
+function nextOf(){
+  const t=TM[tid],start=id=>[id,TM[id].s&&has(id,S.first)?other(S.first):S.first];
+  if(t.s&&!has(tid,other(side)))return[tid,other(side)];
+  const list=setQ||plan;if(!list)return null;
+  const i=list.indexOf(tid);for(let j=i+1;j<list.length;j++)if(!allDone(list[j]))return start(list[j]);
+  if(setQ)return null;
+  const todo=plan.find(id=>!allDone(id)&&id!==tid);return todo?start(todo):null;
+}
+$('bZero').addEventListener('pointerdown',e=>{e.preventDefault();unlockAudio();if(st==='idle'||st==='measuring')doZero()});
+let endArm=0;
+function disarmEnd(){clearTimeout(endArm);endArm=0;$('bRec').classList.remove('arm')}
+$('bRec').addEventListener('pointerdown',e=>{e.preventDefault();unlockAudio();
+  if(st==='measuring'){record(false);return}
+  if(st!=='idle')return;
+  if(endArm){disarmEnd();wake(false);openSummary();return}
+  const b=$('bRec');b.classList.add('arm');b.innerHTML='Tap again<small>to end testing</small>';buzz([30]);
+  endArm=setTimeout(()=>{if(st==='idle')setButtons('zero')},3000)});
+$('aRedo').onclick=()=>setTest(tid,side);
+$('aNext').onclick=()=>{const nx=nextOf();if(nx)setTest(nx[0],nx[1]);else finishSet()};
+$('sSkip').onclick=()=>{skipped.add(tid+side);const nx=nextOf();if(nx)setTest(nx[0],nx[1]);else finishSet()};
+$('sL').onclick=()=>{if(side!=='L')setTest(tid,'L')};
+$('sR').onclick=()=>{if(side!=='R')setTest(tid,'R')};
+$('rJoint').onchange=()=>{const v=$('rJoint').value;if(!v)return;pickArea=v;guide='move';setQ=null;st='idle';disarmEnd();fillMenus();say(v+'. Choose a movement.')};
+$('rMove').onchange=()=>{const v=$('rMove').value;if(!v)return;const area=guide?pickArea:TM[tid].r;
+  if(v==='all'){setQ=T.filter(t=>t.r===area).map(t=>t.id);skipped=new Set([...skipped].filter(k=>!setQ.some(id=>k.startsWith(id))));
+    const f=setQ.find(id=>!(res(id,'L')&&res(id,'R')||res(id,'')))||setQ[0];setTest(f,TM[f].s&&res(f,S.first)?other(S.first):S.first);return}
+  if(!setQ||!setQ.includes(v))setQ=null;skipped.delete(v+'L');skipped.delete(v+'R');skipped.delete(v);setTest(v,guide?S.first:side||S.first)};
+$('rClose').onclick=()=>{wake(false);openSummary()};
+$('rPlace').onclick=()=>{const t=TM[tid];info('<svg class="big" viewBox="0 0 120 140" aria-hidden="true">'+figSVG(tid,side)+'</svg><h2 style="margin-top:4px">'+esc(t.n)+(t.s?' · '+sideName(side):'')+'</h2><p><b>Position:</b> '+esc(t.pos)+'</p><p><b>Phone:</b> '+esc(t.pl)+'</p><p><b>Movement:</b> '+esc(t.mo)+'</p><p class="sm" style="color:#5b6678">Blue = the phone. Dashed arrow = the movement. Method: '+({tilt:'angle change relative to gravity from Zero',yaw:'rotation about the vertical from Zero (gyroscope)',abs:'angle of the phone\'s long edge from vertical'})[t.m]+'. Norm '+norm(t.id)+'° ('+esc(t.src)+').</p>')};
+
+/* ---------- Sessions ---------- */
+function newSession(){cur={id:'s'+Date.now(),created:Date.now(),updated:Date.now(),patient:$('patient').value.trim(),results:[]};sessions.unshift(cur);saveAll()}
+function ensureSession(){if(!cur)newSession()}
+async function run(ids,startId){
+  unlockAudio();const ok=await enableSensors();if(!ok)return;
+  plan=ids;setQ=null;skipped=new Set();show('run');wake(true);
+  if(ids){setTest(ids[0],S.first);return}
+  setTest(startId||T[0].id,S.first,true);startChoose('area');
+}
+
+/* ---------- Picker ---------- */
+let sel=new Set();
+function openPicker(){sel=new Set();renderPick();show('pick')}
+function renderPick(){
+  $('presets').innerHTML=PRESETS.map((p,i)=>'<button class="chip" data-p="'+i+'">'+p[0]+'</button>').join('');
+  $('tlist').innerHTML=REG.map(r=>'<div class="grp"><h2>'+r+'</h2>'+T.filter(t=>t.r===r).map(t=>
+    '<label class="t'+(sel.has(t.id)?' sel':'')+'" data-id="'+t.id+'"><input type="checkbox"'+(sel.has(t.id)?' checked':'')+'>'+
+    '<svg viewBox="0 0 120 140" aria-hidden="true">'+figSVG(t.id,'L')+'</svg>'+
+    '<div><b>'+t.n+'</b><span class="sm">'+(t.s?'Left and right · ':'')+'norm '+norm(t.id)+'° · '+t.pos+'</span></div></label>').join('')+'</div>').join('');
+  const n=sel.size;$('bStart').textContent=n?'Start ('+n+' test'+(n>1?'s':'')+')':'Select tests to start';$('bStart').disabled=!n;
+}
+$('presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;PRESETS[b.dataset.p][1].forEach(id=>sel.add(id));renderPick()};
+$('tlist').onclick=e=>{const l=e.target.closest('[data-id]');if(!l)return;e.preventDefault();const id=l.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);renderPick()};
+$('bStart').onclick=()=>{const ids=T.map(t=>t.id).filter(id=>sel.has(id));if(!ids.length)return;ensureSession();run(ids)};
+
+/* ---------- Summary ---------- */
+function rowsOf(s){const order=[];s.results.forEach(r=>{if(!order.includes(r.tid))order.push(r.tid)});
+  return order.map(id=>{const g=k=>s.results.find(r=>r.tid===id&&r.side===k);return{id,t:TM[id],L:g('L'),R:g('R'),N:g('')}})}
+function cell(r){if(!r)return'<td>–</td>';const n=r.norm??norm(r.tid),p=Math.round(r.value/n*100),zn=zoneOf(r.value,r.tid);
+  return'<td><span class="z '+zn+'">'+Math.round(r.value)+'°</span><small>'+p+'%'+(r.trials&&r.trials.length>1?' · '+r.trials.map(Math.round).join('/'):'')+'</small></td>'}
+function asym(L,R){if(!L||!R)return null;const m=Math.max(L.value,R.value);return m?Math.round(Math.abs(L.value-R.value)/m*100):0}
+function openSummary(){
+  if(!cur){show('home');return}
+  document.querySelectorAll('.gP').forEach(e=>e.textContent=S.green);document.querySelectorAll('.aP').forEach(e=>e.textContent=S.amber);
+  $('sumMeta').textContent=(cur.patient?cur.patient+' · ':'')+fmtDate(cur.created)+' · '+cur.results.length+' measure'+(cur.results.length===1?'':'s');
+  const rows=rowsOf(cur);
+  $('sumT').innerHTML='<thead><tr><th>Test</th><th>Left</th><th>Right</th><th>Norm</th><th>L/R gap</th></tr></thead><tbody>'+(rows.length?rows.map(x=>{
+    const a=asym(x.L,x.R);
+    if(!x.t.s)return'<tr><td>'+x.t.n+'</td>'+cell(x.N).replace('<td>','<td colspan="2" style="text-align:center">')+'<td>'+(x.N?.norm??norm(x.id))+'°</td><td>–</td></tr>';
+    return'<tr><td>'+x.t.n+'</td>'+cell(x.L)+cell(x.R)+'<td>'+(x.L?.norm??x.R?.norm??norm(x.id))+'°</td><td'+(a!=null&&a>=15?' class="asym"':'')+'>'+(a==null?'–':a+'%')+'</td></tr>'}).join(''):'<tr><td colspan="5" class="mut">No measures yet.</td></tr>')+'</tbody>';
+  show('sum');
+}
+function csv(s){const L=[['Patient','Date','Test','Side','Angle (deg)','Trials','Norm (deg)','% of norm','Zone','L/R gap %']];const zn={grn:'Green',amb:'Amber',red:'Red'};
+  rowsOf(s).forEach(x=>{const a=asym(x.L,x.R);[x.L,x.R,x.N].forEach(r=>{if(!r)return;const n=r.norm??norm(r.tid);
+    L.push([s.patient||'',new Date(s.created).toLocaleString(),x.t.n,sideName(r.side)||'-',r.value,(r.trials||[]).join(' / '),n,Math.round(r.value/n*100),zn[zoneOf(r.value,r.tid)],a??''])})});
+  return L.map(r=>r.map(c=>{c=String(c);return/[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\n')}
+function text(s){const out=[(s.patient?s.patient+' – ':'')+new Date(s.created).toLocaleString(),'Test\tLeft\tRight\tNorm\tL/R gap'];
+  rowsOf(s).forEach(x=>{const f=r=>r?Math.round(r.value)+'° ('+Math.round(r.value/(r.norm??norm(r.tid))*100)+'%)':'-';const a=asym(x.L,x.R);
+    out.push(x.t.s?[x.t.n,f(x.L),f(x.R),norm(x.id)+'°',a==null?'-':a+'%'].join('\t'):[x.t.n,f(x.N),'',norm(x.id)+'°','-'].join('\t'))});return out.join('\n')}
+$('sCopy').onclick=async()=>{try{await navigator.clipboard.writeText(text(cur));$('sCopy').textContent='Copied'}catch{info('<pre style="white-space:pre-wrap">'+esc(text(cur))+'</pre>')}setTimeout(()=>$('sCopy').textContent='Copy table',1500)};
+$('sCsv').onclick=()=>{const b=new Blob([csv(cur)],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);
+  a.download='rom-'+(cur.patient||'session').replace(/[^\w-]+/g,'_')+'-'+new Date(cur.created).toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove()};
+$('sPrint').onclick=()=>window.print();
+$('sMore').onclick=()=>run(null);
+$('sDone').onclick=()=>{cur=null;saveAll();$('patient').value='';show('home')};
+
+/* ---------- History ---------- */
+function renderHist(){
+  $('hList').innerHTML=sessions.length?sessions.map(s=>'<div class="card hist"><div><b>'+esc(s.patient||'Unnamed')+'</b><div class="sm mut">'+fmtDate(s.created)+' · '+s.results.length+' measures</div></div><button class="btn" data-o="'+s.id+'">Open</button><button class="ico" data-d="'+s.id+'" aria-label="Delete">🗑</button></div>').join(''):'<p class="mut">No saved sessions yet. Each measure is saved on this phone as soon as it is recorded.</p>';
+}
+$('hList').onclick=e=>{const o=e.target.closest('[data-o]'),d=e.target.closest('[data-d]');
+  if(o){cur=sessions.find(s=>s.id===o.dataset.o);saveAll();openSummary()}
+  if(d&&confirm('Delete this session?')){sessions=sessions.filter(s=>s.id!==d.dataset.d);if(cur&&cur.id===d.dataset.d)cur=null;saveAll();renderHist()}};
+$('bHist').onclick=()=>{renderHist();show('hist')};
+
+/* ---------- Settings ---------- */
+function renderSet(){
+  $('sG').value=S.green;$('sA').value=S.amber;$('sSide').value=S.first;$('sTr').value=S.trials;$('sComb').value=S.comb;$('sMode').value=S.mode;
+  $('sAuto').value=S.auto;$('sHap').value=S.hap;$('sSnd').value=S.snd;$('sVoice').value=S.voice;
+  $('normList').innerHTML=T.map(t=>'<label class="f"><span>'+t.n+' · default '+t.norm+'° · '+esc(t.src)+'</span><input type="number" inputmode="numeric" data-n="'+t.id+'" value="'+(S.norms[t.id]??'')+'" placeholder="'+t.norm+'"></label>').join('');
+}
+[['sG','green',1],['sA','amber',1],['sSide','first'],['sTr','trials',1],['sComb','comb'],['sMode','mode'],['sAuto','auto',1],['sHap','hap',1],['sSnd','snd',1],['sVoice','voice',1]].forEach(([id,k,num])=>
+  $(id).onchange=()=>{let v=$(id).value;if(num)v=+v;if((k==='green'||k==='amber')&&!(v>0))return;S[k]=v;if(S.amber>=S.green)S.amber=S.green-1;saveS();renderSet()});
+$('normList').onchange=e=>{const i=e.target.closest('[data-n]');if(!i)return;const v=parseFloat(i.value);if(v>0)S.norms[i.dataset.n]=v;else delete S.norms[i.dataset.n];saveS()};
+$('bSet').onclick=()=>{renderSet();show('set')};
+$('sHapTest').onclick=()=>{if(!S.hap){$('sHapNote').textContent='Haptic buzz is off. Turn it on above.';return}buzz([220,90,220]);
+  $('sHapNote').textContent=navigator.vibrate?'You should feel two buzzes. If not, check the phone\'s vibration settings (Settings → Sounds and vibration → Vibration intensity, touch feedback).':'This browser does not allow web pages to vibrate (iPhone Safari). You get the chime and green screen flash instead.'};
+
+/* ---------- Home ---------- */
+function renderHome(){
+  const r=cur&&cur.results.length;$('bResume').style.display=r?'':'none';
+  $('resumeNote').textContent=r?'Session in progress: '+(cur.patient||'unnamed')+', '+cur.results.length+' measures saved.':'';
+  if(cur&&cur.patient&&!$('patient').value)$('patient').value=cur.patient;
+  $('sensNote').textContent=(location.protocol!=='https:'&&!/^(localhost|127\.)/.test(location.hostname))?'Open this page over https so the phone shares its motion sensors.':'';
+}
+$('bPlan').onclick=()=>{cur=null;openPicker()};
+$('bAsGo').onclick=()=>{cur=null;ensureSession();run(null)};
+$('bResume').onclick=()=>openSummary();
+$('patient').onchange=()=>{if(cur){cur.patient=$('patient').value.trim();saveAll()}};
+renderHome();
+
+/* demo hook for desktop testing: ?demo adds keyboard tilt (↑/↓) */
+if(/demo/.test(location.search)){let b=90;sensOn=true;setInterval(()=>onOri({alpha:0,beta:b,gamma:0}),50);
+  addEventListener('keydown',e=>{if(e.key==='ArrowUp')b-=2;if(e.key==='ArrowDown')b+=2})}
+}
+</script>
+</body>
+</html>
