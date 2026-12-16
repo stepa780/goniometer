@@ -252,7 +252,6 @@ dialog svg.big{display:block;width:100%;max-width:220px;height:auto;margin:0 aut
 </section>
 
 <dialog id="dlg"><div id="dlgBody"></div><div class="row" style="margin-top:14px"><button class="btn pri wide" id="dlgOk" style="background:#0f766e;color:#fff">OK</button></div></dialog>
-<input type="checkbox" switch id="hapSw" class="sr" aria-hidden="true" tabindex="-1"><label for="hapSw" id="hapLb" class="sr"></label>
 
 <script>
 {
@@ -423,7 +422,14 @@ let ac=null;
 function unlockAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch{}}
 function beep(f=880,d=.09,when=0,vol=.25){if(!S.snd||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch{}}
 function chime(){beep(660,.12);beep(990,.18,.12)}
-function buzz(p=[60,50,60]){if(!S.hap)return;if(navigator.vibrate){navigator.vibrate(p)}else{try{$('hapLb').click()}catch{}}}
+/* Android: navigator.vibrate works any time after the first tap on the page.
+   iPhone: Safari has no vibrate; iOS 18+ gives a haptic tick when a switch checkbox is toggled,
+   but only inside a real tap, so sensor-triggered buzzes (reaching green) cannot vibrate there. */
+const canVib=typeof navigator.vibrate==='function';
+function iosTick(){try{const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');
+  l.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden';l.appendChild(i);document.body.appendChild(l);l.click();setTimeout(()=>l.remove(),50)}catch{}}
+function buzz(p=[60,50,60]){if(!S.hap)return;if(canVib){try{navigator.vibrate(p)}catch{}}}
+function tapBuzz(p){if(!S.hap)return;if(canVib)buzz(p);else iosTick()}
 function say(txt){if(!S.voice||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.rate=1.05;speechSynthesis.speak(u)}catch{}}
 let wl=null;
 async function wake(on){try{if(on&&'wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}else if(!on&&wl){await wl.release();wl=null}}catch{}}
@@ -547,14 +553,14 @@ function finishZero(){
   const sm=z.samples.length?z.samples:[last],u=[0,0,0];sm.forEach(x=>{for(let i=0;i<3;i++)u[i]+=x.u[i]});const n=Math.hypot(...u)||1;z.u=u.map(v=>v/n);
   if(sm[sm.length-1].R){const k=[0,1,2].reduce((b,i)=>Math.abs(z.u[i])<Math.abs(z.u[b])?i:b,0);z.k=k;
     let sx=0,sy=0;sm.forEach(x=>{if(x.R){const h=Math.atan2(x.R[1][k],x.R[0][k]);sx+=Math.cos(h);sy+=Math.sin(h)}});z.h=Math.atan2(sy,sx)}
-  st='measuring';zeroT=performance.now();buf=[];ema=null;peak=0;zone='';beep(1200,.07);buzz([30]);setButtons('rec');draw(0);
+  st='measuring';zeroT=performance.now();buf=[];ema=null;peak=0;zone='';beep(1200,.07);setButtons('rec');draw(0);
 }
 function record(auto){
   if(st!=='measuring')return;const now=performance.now();let v;
   if(S.mode==='peak'&&!auto&&TM[tid].m!=='abs')v=peak;
   else{const w=buf.filter(b=>now-b.t<(auto?1000:550)&&now-b.t>(auto?0:60)).map(b=>b.a).sort((a,b)=>a-b);v=w.length?w[w.length>>1]:ema}
   if(v==null)return;
-  v=Math.round(v*10)/10;trial.push(v);beep(1500,.08);beep(1500,.08,.12);buzz([40]);
+  v=Math.round(v*10)/10;trial.push(v);beep(1500,.08);beep(1500,.08,.12);
   if(trial.length<+S.trials){say('Trial '+(trial.length+1));buf=[];ema=null;peak=0;zone='';draw(null);
     if(TM[tid].m==='abs'){st='measuring';setButtons('rec')}else{st='idle';z=null;setButtons('zero')}return}
   const val=S.comb==='mean'?Math.round(trial.reduce((a,b)=>a+b,0)/trial.length*10)/10:Math.max(...trial);
@@ -577,6 +583,9 @@ function nextOf(){
   if(setQ)return null;
   const todo=plan.find(id=>!allDone(id)&&id!==tid);return todo?start(todo):null;
 }
+/* tick on release: pointerup is a real user gesture on both Android and iPhone (pointerdown is not) */
+let tapPend=false;['bZero','bRec'].forEach(id=>$(id).addEventListener('pointerdown',()=>{tapPend=true},true));
+document.addEventListener('pointerup',()=>{if(tapPend){tapPend=false;tapBuzz([35])}});
 $('bZero').addEventListener('pointerdown',e=>{e.preventDefault();unlockAudio();if(st==='idle'||st==='measuring')doZero()});
 let endArm=0;
 function disarmEnd(){clearTimeout(endArm);endArm=0;$('bRec').classList.remove('arm')}
@@ -584,7 +593,7 @@ $('bRec').addEventListener('pointerdown',e=>{e.preventDefault();unlockAudio();
   if(st==='measuring'){record(false);return}
   if(st!=='idle')return;
   if(endArm){disarmEnd();wake(false);openSummary();return}
-  const b=$('bRec');b.classList.add('arm');b.innerHTML='Tap again<small>to end testing</small>';buzz([30]);
+  const b=$('bRec');b.classList.add('arm');b.innerHTML='Tap again<small>to end testing</small>';
   endArm=setTimeout(()=>{if(st==='idle')setButtons('zero')},3000)});
 $('aRedo').onclick=()=>setTest(tid,side);
 $('aNext').onclick=()=>{const nx=nextOf();if(nx)setTest(nx[0],nx[1]);else finishSet()};
@@ -674,8 +683,8 @@ function renderSet(){
   $(id).onchange=()=>{let v=$(id).value;if(num)v=+v;if((k==='green'||k==='amber')&&!(v>0))return;S[k]=v;if(S.amber>=S.green)S.amber=S.green-1;saveS();renderSet()});
 $('normList').onchange=e=>{const i=e.target.closest('[data-n]');if(!i)return;const v=parseFloat(i.value);if(v>0)S.norms[i.dataset.n]=v;else delete S.norms[i.dataset.n];saveS()};
 $('bSet').onclick=()=>{renderSet();show('set')};
-$('sHapTest').onclick=()=>{if(!S.hap){$('sHapNote').textContent='Haptic buzz is off. Turn it on above.';return}buzz([220,90,220]);
-  $('sHapNote').textContent=navigator.vibrate?'You should feel two buzzes. If not, check the phone\'s vibration settings (Settings → Sounds and vibration → Vibration intensity, touch feedback).':'This browser does not allow web pages to vibrate (iPhone Safari). You get the chime and green screen flash instead.'};
+$('sHapTest').onclick=()=>{if(!S.hap){$('sHapNote').textContent='Haptic buzz is off. Turn it on above.';return}tapBuzz([220,90,220]);
+  $('sHapNote').textContent=canVib?'You should feel two buzzes. If not, check the phone\'s vibration settings (Settings → Sounds and vibration → Vibration and haptics: touch feedback on), and that the phone is not in battery saver or Do Not Disturb.':'iPhone: you should feel one light tick (iOS 18 or later, with System Haptics on in Settings → Sounds & Haptics). Safari only lets web pages tick on a tap, so Zero and Record tick, but reaching green cannot buzz on iPhone; you get the chime, voice and green screen flash instead.'};
 
 /* ---------- Home ---------- */
 function sameSession(){const p=$('patient').value.trim();return cur&&(!cur.results.length||(cur.patient||'')===p)}
