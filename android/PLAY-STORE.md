@@ -60,7 +60,7 @@ For every new upload, raise `versionCode` (and usually `versionName`) in `app/bu
 Goniometer turns your phone into an inclinometer for measuring joint and spinal range of motion.
 
 • Zero, move to end range, record: place the phone on the landmark, tap Zero, take the joint to end range and tap Record.
-• 27 tests across lumbar, thoracic, cervical, shoulder, elbow and wrist, hip, knee and ankle, each with a picture of where the phone goes.
+• 29 tests across lumbar, thoracic, cervical, shoulder, elbow and wrist, hip, knee and ankle, each with a picture of where the phone goes.
 • Left and right quick switch with the other side shown on the bar and the left/right gap.
 • Red, amber and green against literature norms, with a buzz when green is reached (works on silent), plus chime and spoken cues.
 • Plan a test list in advance, or pick a body area and go movement by movement, with "All" and Skip.
